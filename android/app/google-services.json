@@ -12,7 +12,20 @@
           "package_name": "com.foodrescue.food_rescue"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "162086625299-907j7as14bt32f42062hisr75pjva8um.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodrescue.food_rescue",
+            "certificate_hash": "1c3d30ebfb75e4d3ddb9de1ed7d89df77d582d7d"
+          }
+        },
+        {
+          "client_id": "162086625299-vecqmmqt8i2pnlnf86fjtiaf9ts65b8r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDS5PVYtvVLJ2wJAcS7iHiuDCMKc88_NYc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "162086625299-vecqmmqt8i2pnlnf86fjtiaf9ts65b8r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "162086625299-qvk2k0vcp9606ckgbel0fi5esmkpqff0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.foodrescue.foodRescue"
+              }
+            }
+          ]
         }
       }
     }
