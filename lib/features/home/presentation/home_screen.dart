@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/firebase_status_badge.dart';
 import '../../../shared/widgets/language_switch.dart';
 import '../../../shared/widgets/status_badge.dart';
 import 'widgets/color_palette.dart';
@@ -37,7 +38,15 @@ class HomeScreen extends StatelessWidget {
         children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: StatusBadge(label: l10n.previewBanner),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                StatusBadge(label: l10n.previewBanner),
+                // Debug builds only: is the app talking to the Firebase emulators?
+                const FirebaseStatusBadge(),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
 

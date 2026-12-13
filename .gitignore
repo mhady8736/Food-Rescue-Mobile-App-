@@ -46,3 +46,26 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase: local emulator data, CLI cache and logs
+/emulator-data/
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+database-debug.log*
+pubsub-debug.log*
+ui-debug.log*
+
+# Secrets: never commit these (server keys give full admin access to the project)
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccountKey*.json
+.runtimeconfig.json
+.env
+.env.*
+
+# Android signing (release keys)
+*.jks
+*.keystore
+/android/key.properties
+/android/local.properties

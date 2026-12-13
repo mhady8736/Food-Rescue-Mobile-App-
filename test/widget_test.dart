@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/app.dart';
+import 'package:food_rescue/core/firebase/firebase_health.dart';
 import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +12,11 @@ Future<void> pumpApp(WidgetTester tester, {Map<String, Object> saved = const {}}
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        // Tests run without Firebase: pretend the server answered.
+        firestoreReachableProvider.overrideWith((ref) async => true),
+      ],
       child: const FoodRescueApp(),
     ),
   );
