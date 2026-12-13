@@ -156,6 +156,20 @@ abstract final class AppTheme {
       ),
 
       dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
+
+      // Bottom navigation: five tabs, so the labels are a little smaller and stay on one line.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.white,
+        indicatorColor: AppColors.mint,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.labelSmall!.copyWith(
+            fontSize: 11,
+            letterSpacing: 0,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted,
+          ),
+        ),
+      ),
     );
   }
 

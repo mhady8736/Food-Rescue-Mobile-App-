@@ -1,12 +1,96 @@
 rules_version = '2';
 
-// Firestore security rules.
-// For now NOTHING can be read or written from the app. We open access one feature
-// at a time (users, donations, reservations…) following docs/data-model.md.
+// Firestore security rules. Design: docs/data-model.md, section 11.
+// Anything not allowed below is DENIED (Firestore's default). Access is opened one
+// feature at a time; every rule has tests in firestore-tests/.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---------- helpers (section 11.0) ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Admin powers come ONLY from the custom claim, never from users/{uid}.role.
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // The update changes nothing outside `keys`.
+    function onlyChanges(keys) {
+      return incoming().diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // The document has every `required` field and nothing outside required + optional.
+    function hasFields(required, optional) {
+      return incoming().keys().hasAll(required)
+        && incoming().keys().hasOnly(required.concat(optional));
+    }
+
+    function validName(name) {
+      return name is string && name.trim().size() >= 2 && name.size() <= 100;
+    }
+
+    // Optional text field: missing, null, or a string of at most `max` characters.
+    function optionalText(data, key, max) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= max);
+    }
+
+    // ---------- users/{uid}: public profile (sections 2 and 11.1) ----------
+
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      // Only for yourself, only as donor or receiver (never admin), always active,
+      // ratings start at 0, and the time comes from the server.
+      allow create: if isOwner(uid)
+        && hasFields(['name', 'role', 'status', 'ratingTotal', 'ratingCount', 'createdAt'], [])
+        && validName(incoming().name)
+        && incoming().role in ['donor', 'receiver']
+        && incoming().status == 'active'
+        && incoming().ratingTotal == 0
+        && incoming().ratingCount == 0
+        && incoming().createdAt == request.time;
+
+      allow update: if
+          // 1. The owner may change the name only. role, status and ratings are locked.
+          (isOwner(uid) && onlyChanges(['name']) && validName(incoming().name))
+          // 2. An admin may change the status of someone else, and nothing more.
+       || (isAdmin() && !isOwner(uid) && onlyChanges(['status'])
+           && incoming().status in ['active', 'suspended']);
+          // 3. ratingUpdate(uid) is added together with reviews (section 11.2).
+
+      allow delete: if false;
+
+      // ---------- users/{uid}/private/profile: private data ----------
+
+      match /private/{docId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if isOwner(uid) && docId == 'profile' && validPrivateProfile();
+        allow delete: if false;
+      }
+    }
+
+    function validPrivateProfile() {
+      let data = incoming();
+      return hasFields(['email', 'updatedAt'], ['phone', 'address', 'location', 'geohash'])
+        // The email must be the account's own email: nobody can claim someone else's.
+        && data.email == request.auth.token.email
+        && data.updatedAt == request.time
+        && optionalText(data, 'phone', 30)
+        && (!('phone' in data) || data.phone == null || data.phone.matches('^[+]?[0-9 ()-]*$'))
+        && optionalText(data, 'address', 300)
+        && optionalText(data, 'geohash', 12)
+        && (!('location' in data) || data.location == null || data.location is latlng);
     }
   }
 }

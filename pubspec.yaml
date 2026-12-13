@@ -32,6 +32,8 @@ dependencies:
   firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
   firebase_storage: ^14.1.0
+  # "Continue with Google": shows Google's account picker, then we sign in to Firebase with it.
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

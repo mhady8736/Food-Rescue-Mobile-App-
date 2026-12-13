@@ -18,7 +18,14 @@ class AppCard extends StatelessWidget {
         border: Border.all(color: AppColors.outlineSoft),
         boxShadow: AppShadows.card,
       ),
-      child: Padding(padding: padding, child: child),
+      // A transparent Material inside, so taps on list rows show their ripple
+      // on top of the white card (and the ripple is clipped to the corners).
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }

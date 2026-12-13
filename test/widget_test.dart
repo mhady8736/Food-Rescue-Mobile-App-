@@ -3,18 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/app.dart';
 import 'package:food_rescue/core/firebase/firebase_health.dart';
 import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
+import 'package:food_rescue/features/auth/application/session.dart';
+import 'package:food_rescue/features/auth/domain/app_user.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Starts the app with fake phone storage holding [saved] values.
-Future<void> pumpApp(WidgetTester tester, {Map<String, Object> saved = const {}}) async {
+/// Starts the app without Firebase: the session is faked.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  Session session = const Session(SessionStage.signedOut),
+  Map<String, Object> saved = const {},
+}) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        // Tests run without Firebase: pretend the server answered.
+        sessionProvider.overrideWithValue(session),
+        myPrivateProfileProvider.overrideWith((ref) => Stream.value(null)),
         firestoreReachableProvider.overrideWith((ref) async => true),
       ],
       child: const FoodRescueApp(),
@@ -23,31 +30,114 @@ Future<void> pumpApp(WidgetTester tester, {Map<String, Object> saved = const {}}
   await tester.pumpAndSettle();
 }
 
+Session readySession(UserRole role) => Session(
+  SessionStage.ready,
+  user: AppUser(uid: 'u1', name: 'Mona', role: role, status: UserStatus.active),
+);
+
 void main() {
-  testWidgets('starts in English, left to right', (tester) async {
-    await pumpApp(tester);
+  group('logged out', () {
+    testWidgets('opens the welcome page in English, left to right', (tester) async {
+      await pumpApp(tester);
 
-    expect(find.text('Food Rescue'), findsOneWidget);
-    expect(find.text('Rescue food. Feed people.'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('Food Rescue'))), TextDirection.ltr);
+      expect(find.text('Rescue food. Feed people.'), findsOneWidget);
+      expect(find.text('Join now'), findsOneWidget);
+      expect(Directionality.of(tester.element(find.text('Join now'))), TextDirection.ltr);
+    });
+
+    testWidgets('switching to Arabic flips to right to left and is saved', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('عربي'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('انضم الآن'), findsOneWidget);
+      expect(Directionality.of(tester.element(find.text('انضم الآن'))), TextDirection.rtl);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('app_locale'), 'ar');
+    });
+
+    testWidgets('opens in the saved language', (tester) async {
+      await pumpApp(tester, saved: {'app_locale': 'ar'});
+
+      expect(find.text('أنقذ الطعام. أطعم الناس.'), findsOneWidget);
+    });
+
+    testWidgets('Log in and Join now open their pages', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Log in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+
+      await tester.tap(find.text('Join now'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create your account'), findsOneWidget);
+    });
+
+    testWidgets('the register form checks the fields before sending anything', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Join now'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Create account'));
+      await tester.tap(find.text('Create account'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose donor or receiver.'), findsOneWidget);
+      expect(find.text('Name is required.'), findsOneWidget);
+      expect(find.text('Email is required.'), findsOneWidget);
+      expect(find.text('Password is required.'), findsOneWidget);
+    });
   });
 
-  testWidgets('switching to Arabic flips to right to left and is saved', (tester) async {
-    await pumpApp(tester);
+  group('main app', () {
+    testWidgets('a donor gets the donor tabs', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.donor));
 
-    await tester.tap(find.text('عربي'));
-    await tester.pumpAndSettle();
+      expect(find.text('Hello, Mona'), findsOneWidget);
+      expect(find.text('My donations'), findsWidgets);
+      expect(find.text('Browse'), findsNothing);
 
-    expect(find.text('إنقاذ الطعام'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('إنقاذ الطعام'))), TextDirection.rtl);
+      await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
+      await tester.pumpAndSettle();
+      expect(find.text('Coming in the next step'), findsOneWidget);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('app_locale'), 'ar');
+      await tester.tap(find.text('Back to home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello, Mona'), findsOneWidget);
+    });
+
+    testWidgets('a receiver gets the receiver tabs', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.receiver));
+
+      expect(find.text('Browse'), findsOneWidget);
+      expect(find.text('My donations'), findsNothing);
+    });
+
+    testWidgets('the profile tab has the language switch and Log out', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.receiver));
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your profile'), findsOneWidget);
+      expect(find.text('عربي'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Log out'), 200);
+      expect(find.text('Log out'), findsOneWidget);
+    });
   });
 
-  testWidgets('opens in the saved language', (tester) async {
-    await pumpApp(tester, saved: {'app_locale': 'ar'});
+  testWidgets('a suspended account only sees the suspended page', (tester) async {
+    await pumpApp(
+      tester,
+      session: const Session(
+        SessionStage.suspended,
+        user: AppUser(uid: 'u1', name: 'Mona', role: UserRole.donor, status: UserStatus.suspended),
+      ),
+    );
 
-    expect(find.text('أنقذ الطعام. أطعم الناس.'), findsOneWidget);
+    expect(find.text('Your account is suspended'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 }

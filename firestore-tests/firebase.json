@@ -1,0 +1,21 @@
+{
+  "_comment": "The tests load ../firestore.rules themselves (users.test.js), so no rules path here.",
+  "firestore": {},
+  "emulators": {
+    "singleProjectMode": true,
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8180,
+      "websocketPort": 9160
+    },
+    "hub": {
+      "port": 4410
+    },
+    "logging": {
+      "port": 4510
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

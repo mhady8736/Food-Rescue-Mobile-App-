@@ -1,0 +1,13 @@
+{
+  "name": "food-rescue-firestore-tests",
+  "private": true,
+  "description": "Security rules tests. Starts its own Firestore emulator (port 8180), separate from the dev emulators.",
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-food-rescue \"node --test\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.0"
+  }
+}

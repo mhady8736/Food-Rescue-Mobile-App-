@@ -77,3 +77,6 @@ serviceAccountKey*.json
 *.keystore
 /android/key.properties
 /android/local.properties
+
+# Rules tests (Node)
+/firestore-tests/node_modules/
