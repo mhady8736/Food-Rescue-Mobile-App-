@@ -57,9 +57,17 @@ pubsub-debug.log*
 ui-debug.log*
 
 # Secrets: never commit these (server keys give full admin access to the project)
+# Keys live OUTSIDE the project, in D:\dev\secrets. These lines are a safety net
+# in case one is copied in by mistake. scripts/git-hooks/pre-commit also blocks any
+# staged file that looks like a service-account key, whatever its name.
+secrets/
+**/secrets/
 *-firebase-adminsdk-*.json
 service-account*.json
 serviceAccountKey*.json
+*credentials*.json
+*.pem
+*.p12
 .runtimeconfig.json
 .env
 .env.*
