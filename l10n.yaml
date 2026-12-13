@@ -1,0 +1,9 @@
+# Settings for `flutter gen-l10n` (runs automatically on `flutter run` / `flutter pub get`).
+# It reads the ARB files and writes the Dart class AppLocalizations.
+arb-dir: lib/core/l10n/arb
+template-arb-file: app_en.arb
+output-dir: lib/core/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# AppLocalizations.of(context) returns a non-null value, so no `!` is needed.
+nullable-getter: false

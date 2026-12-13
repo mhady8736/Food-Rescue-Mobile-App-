@@ -1,30 +1,48 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:food_rescue/app.dart';
+import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:food_rescue/main.dart';
+/// Starts the app with fake phone storage holding [saved] values.
+Future<void> pumpApp(WidgetTester tester, {Map<String, Object> saved = const {}}) async {
+  SharedPreferences.setMockInitialValues(saved);
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const FoodRescueApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('starts in English, left to right', (tester) async {
+    await pumpApp(tester);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Food Rescue'), findsOneWidget);
+    expect(find.text('Rescue food. Feed people.'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.text('Food Rescue'))), TextDirection.ltr);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('switching to Arabic flips to right to left and is saved', (tester) async {
+    await pumpApp(tester);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('عربي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إنقاذ الطعام'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.text('إنقاذ الطعام'))), TextDirection.rtl);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('app_locale'), 'ar');
+  });
+
+  testWidgets('opens in the saved language', (tester) async {
+    await pumpApp(tester, saved: {'app_locale': 'ar'});
+
+    expect(find.text('أنقذ الطعام. أطعم الناس.'), findsOneWidget);
   });
 }

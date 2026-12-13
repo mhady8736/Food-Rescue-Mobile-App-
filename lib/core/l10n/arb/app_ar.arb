@@ -1,0 +1,63 @@
+{
+  "@@locale": "ar",
+
+  "appName": "إنقاذ الطعام",
+  "appTagline": "نوصل فائض الطعام إلى من يحتاجه، حتى يقل الطعام المهدَر.",
+
+  "languageLabel": "اللغة",
+  "languageSwitchTooltip": "Switch to English",
+
+  "previewBanner": "معاينة مؤقتة للتصميم",
+
+  "heroEyebrow": "هدر أقل، وجبات أكثر",
+  "heroTitle": "أنقذ الطعام. أطعم الناس.",
+
+  "browseCta": "تصفح الطعام المتاح",
+  "joinCta": "انضم إلى الحركة",
+  "impactCta": "شاهد أثرنا",
+  "logIn": "تسجيل الدخول",
+  "reserveNow": "احجز الآن",
+  "viewDetails": "عرض التفاصيل",
+  "searchPlaceholder": "ابحث عن طعام أو منطقة…",
+
+  "sectionButtons": "الأزرار",
+  "sectionInputs": "حقل الإدخال",
+  "sectionCards": "البطاقات",
+  "sectionBadges": "الشارات",
+  "sectionColors": "ألوان الهوية",
+
+  "availableTitle": "طعام يمكنك حجزه الآن",
+  "howTitle": "كيف يعمل؟",
+  "stepLabel": "الخطوة {n}",
+  "step1Title": "انشر الطعام الفائض",
+  "step1Text": "يضيف المتبرع ما لديه وكميته وموعد استلامه.",
+  "step2Title": "احجزه بالقرب منك",
+  "step2Text": "يرى المستلمون أقرب طعام إليهم ويحجزونه بضغطة واحدة.",
+  "step3Title": "استلمه",
+  "step3Text": "يؤكد المتبرع الحجز، فيرى كل منكما رقم هاتف الآخر، ويُستلم الطعام.",
+
+  "sampleDonationTitle": "خبز ساوردو وبلدي طازج",
+  "sampleDonorName": "مطبخ الأمل المجتمعي",
+  "donorLabel": "المتبرع",
+  "districtZamalek": "الزمالك",
+  "kmAway": "{km} كم",
+
+  "portionsCount": "{count, plural, =1{حصة واحدة} =2{حصتان} few{{count} حصص} many{{count} حصةً} other{{count} حصة}}",
+  "expiresInHours": "{count, plural, =1{ينتهي خلال ساعة} =2{ينتهي خلال ساعتين} few{ينتهي خلال {count} ساعات} other{ينتهي خلال {count} ساعة}}",
+
+  "statusAvailable": "متاح",
+  "statusReserved": "محجوز",
+  "statusExpired": "منتهي الصلاحية",
+
+  "foodTypeBakery": "مخبوزات وخبز",
+  "foodTypeCookedMeals": "وجبات مطبوخة",
+  "foodTypeFruitsVegetables": "فواكه وخضروات",
+
+  "colorPrimary": "الأساسي",
+  "colorForest": "الغابة",
+  "colorAccent": "الكهرماني",
+  "colorMint": "النعناعي",
+  "colorCream": "الكريمي",
+  "colorSurface": "السطح",
+  "colorDanger": "الخطر"
+}

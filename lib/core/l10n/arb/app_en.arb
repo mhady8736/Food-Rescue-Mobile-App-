@@ -1,0 +1,71 @@
+{
+  "@@locale": "en",
+
+  "appName": "Food Rescue",
+  "@appName": { "description": "App name (website: common.brand)." },
+  "appTagline": "Connecting surplus food with people who need it, so less food goes to waste.",
+  "@appTagline": { "description": "Website: meta.description." },
+
+  "languageLabel": "Language",
+  "languageSwitchTooltip": "Switch to Arabic",
+
+  "previewBanner": "Temporary design preview",
+  "@previewBanner": { "description": "Shown at the top of the temporary home screen. Not from the website." },
+
+  "heroEyebrow": "Less waste, more meals",
+  "heroTitle": "Rescue food. Feed people.",
+
+  "browseCta": "Browse available food",
+  "joinCta": "Join the movement",
+  "impactCta": "See our impact",
+  "logIn": "Log in",
+  "reserveNow": "Reserve now",
+  "viewDetails": "View details",
+  "searchPlaceholder": "Search food or areas…",
+
+  "sectionButtons": "Buttons",
+  "sectionInputs": "Text field",
+  "sectionCards": "Cards",
+  "sectionBadges": "Badges",
+  "sectionColors": "Brand colors",
+
+  "availableTitle": "Food you can reserve right now",
+  "howTitle": "How it works",
+  "stepLabel": "Step {n}",
+  "@stepLabel": { "placeholders": { "n": { "type": "int" } } },
+  "step1Title": "Post surplus food",
+  "step1Text": "A donor adds what they have, how much, and when it can be picked up.",
+  "step2Title": "Reserve it nearby",
+  "step2Text": "Receivers see the food closest to them and reserve it in one tap.",
+  "step3Title": "Pick it up",
+  "step3Text": "The donor confirms, you both see each other's phone number, and the food gets picked up.",
+
+  "sampleDonationTitle": "Fresh sourdough & baladi bread",
+  "@sampleDonationTitle": { "description": "Sample data for the preview card (from the design mockups)." },
+  "sampleDonorName": "Community Hope Kitchen",
+  "donorLabel": "Donor",
+  "districtZamalek": "Zamalek",
+  "kmAway": "{km} km",
+  "@kmAway": { "placeholders": { "km": { "type": "String" } } },
+
+  "portionsCount": "{count, plural, =1{1 portion} other{{count} portions}}",
+  "@portionsCount": { "placeholders": { "count": { "type": "int" } } },
+  "expiresInHours": "{count, plural, =1{Expires in 1 hr} other{Expires in {count} hrs}}",
+  "@expiresInHours": { "placeholders": { "count": { "type": "int" } } },
+
+  "statusAvailable": "Available",
+  "statusReserved": "Reserved",
+  "statusExpired": "Expired",
+
+  "foodTypeBakery": "Bakery & bread",
+  "foodTypeCookedMeals": "Cooked meals",
+  "foodTypeFruitsVegetables": "Fruits & vegetables",
+
+  "colorPrimary": "Primary",
+  "colorForest": "Forest",
+  "colorAccent": "Accent",
+  "colorMint": "Mint",
+  "colorCream": "Cream",
+  "colorSurface": "Surface",
+  "colorDanger": "Danger"
+}
