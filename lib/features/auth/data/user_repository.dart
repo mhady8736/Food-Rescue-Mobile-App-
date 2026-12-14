@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/offline_exception.dart';
 import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/geo/geo.dart';
 import '../domain/app_user.dart';
 
 /// Reads and writes the user documents (docs/data-model.md, section 2).
@@ -35,6 +36,29 @@ class UserRepository {
 
   Stream<PrivateProfile?> watchPrivateProfile(String uid) =>
       _privateDoc(uid).snapshots().map((snap) => snap.exists ? PrivateProfile.fromMap(snap.data()!) : null);
+
+  /// "Edit profile": the name (public) and the phone, address and saved location (private),
+  /// in one batch. An empty phone or address, or a null location, removes it.
+  /// Old donations and reservations keep the name they were made with (decision 7).
+  Future<void> updateProfile({
+    required String uid,
+    required String name,
+    String? phone,
+    String? address,
+    GeoPoint2? location,
+  }) {
+    String? clean(String? v) => (v == null || v.trim().isEmpty) ? null : v.trim();
+    final batch = _db.batch()
+      ..update(_userDoc(uid), {'name': name.trim()})
+      ..update(_privateDoc(uid), {
+        'phone': clean(phone),
+        'address': clean(address),
+        'location': location == null ? null : GeoPoint(location.lat, location.lng),
+        'geohash': location == null ? null : encodeGeohash(location),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    return batch.commit().timeout(writeTimeout);
+  }
 
   /// Creates both documents in one batch, exactly in the shape `firestore.rules` accepts.
   /// [email] must be the Auth account's email (the rules compare them).

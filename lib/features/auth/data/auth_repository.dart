@@ -17,10 +17,7 @@ class AuthRepository {
   User? get currentUser => _auth.currentUser;
 
   Future<User> register({required String email, required String password}) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
+    final credential = await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
     return credential.user!;
   }
 
@@ -71,6 +68,37 @@ class AuthRepository {
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
+  /// True when the account can log in with a password. Google-only accounts can't yet:
+  /// they get "Set a password" instead of "Change password".
+  bool get hasPassword => _auth.currentUser?.providerData.any((p) => p.providerId == 'password') ?? false;
+
+  /// Website rule: the current password must be right, and the new one different.
+  /// Firebase also asks for a recent login before a password change, so we log in again
+  /// with the current password first (that is also how we check it).
+  Future<void> changePassword({required String current, required String next}) async {
+    final user = _auth.currentUser!;
+    await user.reauthenticateWithCredential(EmailAuthProvider.credential(email: user.email!, password: current));
+    await user.updatePassword(next);
+  }
+
+  /// For Google accounts: adds a password, so the same email can also log in with it.
+  /// Firebase may ask for a recent login ("requires-recent-login"): then the person logs
+  /// out and in again with Google and tries once more.
+  Future<void> setPassword(String next) async {
+    final user = _auth.currentUser!;
+    await user.linkWithCredential(EmailAuthProvider.credential(email: user.email!, password: next));
+    await user.reload();
+  }
+
+  /// True when the account has the `admin` custom claim (set by scripts/admin/set-admin.mjs).
+  /// [refresh] fetches a fresh token, so a claim given a minute ago is seen at once.
+  Future<bool> isAdmin({bool refresh = false}) async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    final token = await user.getIdTokenResult(refresh);
+    return token.claims?['admin'] == true;
+  }
+
   Future<void> logOut() async {
     // Also forget the Google account, so the picker shows again next time.
     if (_googleInit != null) {
@@ -84,6 +112,4 @@ class AuthRepository {
   }
 }
 
-final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.watch(firebaseAuthProvider)),
-);
+final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(ref.watch(firebaseAuthProvider)));

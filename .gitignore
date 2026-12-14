@@ -80,3 +80,4 @@ serviceAccountKey*.json
 
 # Rules tests (Node)
 /firestore-tests/node_modules/
+/scripts/admin/node_modules/

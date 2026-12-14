@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/admin/presentation/admin_donations_screen.dart';
+import '../../features/admin/presentation/admin_users_screen.dart';
 import '../../features/auth/application/session.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
@@ -18,7 +20,10 @@ import '../../features/donations/presentation/donation_form_screen.dart';
 import '../../features/donations/presentation/my_donations_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/profile/presentation/change_password_screen.dart';
+import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/public_profile_screen.dart';
 import '../../features/reservations/presentation/reservation_details_screen.dart';
 import '../../features/reservations/presentation/reservations_screen.dart';
 import '../../features/shell/presentation/main_shell.dart';
@@ -59,6 +64,8 @@ String? guard(Session session, String location) {
       final donorPage = AppRoutes.donorOnly.contains(location) || AppRoutes.isEditDonation(location);
       if (role != UserRole.donor && donorPage) return AppRoutes.home;
       if (role == UserRole.donor && AppRoutes.receiverOnly.contains(location)) return AppRoutes.home;
+      // The rules check the admin claim on every admin write; this only hides the pages.
+      if (role != UserRole.admin && AppRoutes.adminOnly.contains(location)) return AppRoutes.home;
       return null;
   }
 }
@@ -103,6 +110,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ReservationDetailsScreen(reservationId: state.pathParameters['id']!),
       ),
 
+      GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: AppRoutes.changePassword, builder: (_, _) => const ChangePasswordScreen()),
+      GoRoute(
+        path: AppRoutes.userProfile,
+        builder: (_, state) => PublicProfileScreen(uid: state.pathParameters['id']!),
+      ),
+
       // The main app: the pages below share the bottom navigation bar.
       ShellRoute(
         builder: (context, state, child) => MainShell(child: child),
@@ -113,6 +127,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.reservations, pageBuilder: (_, _) => tab(const ReservationsScreen())),
           GoRoute(path: AppRoutes.notifications, pageBuilder: (_, _) => tab(const NotificationsScreen())),
           GoRoute(path: AppRoutes.profile, pageBuilder: (_, _) => tab(const ProfileScreen())),
+          GoRoute(path: AppRoutes.adminUsers, pageBuilder: (_, _) => tab(const AdminUsersScreen())),
+          GoRoute(path: AppRoutes.adminDonations, pageBuilder: (_, _) => tab(const AdminDonationsScreen())),
         ],
       ),
     ],

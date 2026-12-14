@@ -20,14 +20,21 @@ class ShellTab {
 }
 
 /// Donors: Home, My donations, Reservations, Notifications, Profile.
-/// Receivers (and admins for now): Home, Browse, Reservations, Notifications, Profile.
+/// Receivers: Home, Browse, Reservations, Notifications, Profile.
+/// Admins: Overview, Users, Donations, Notifications, Profile.
 List<ShellTab> tabsFor(UserRole role) => [
-  ShellTab(AppRoutes.home, Icons.home_outlined, Icons.home, (l) => l.navHome),
-  if (role == UserRole.donor)
-    ShellTab(AppRoutes.myDonations, Icons.inventory_2_outlined, Icons.inventory_2, (l) => l.navMyDonations)
-  else
-    ShellTab(AppRoutes.browse, Icons.travel_explore_outlined, Icons.travel_explore, (l) => l.navBrowse),
-  ShellTab(AppRoutes.reservations, Icons.event_note_outlined, Icons.event_note, (l) => l.navReservations),
+  if (role == UserRole.admin) ...[
+    ShellTab(AppRoutes.home, Icons.insights_outlined, Icons.insights, (l) => l.navOverview),
+    ShellTab(AppRoutes.adminUsers, Icons.group_outlined, Icons.group, (l) => l.navUsers),
+    ShellTab(AppRoutes.adminDonations, Icons.inventory_2_outlined, Icons.inventory_2, (l) => l.navAllDonations),
+  ] else ...[
+    ShellTab(AppRoutes.home, Icons.home_outlined, Icons.home, (l) => l.navHome),
+    if (role == UserRole.donor)
+      ShellTab(AppRoutes.myDonations, Icons.inventory_2_outlined, Icons.inventory_2, (l) => l.navMyDonations)
+    else
+      ShellTab(AppRoutes.browse, Icons.travel_explore_outlined, Icons.travel_explore, (l) => l.navBrowse),
+    ShellTab(AppRoutes.reservations, Icons.event_note_outlined, Icons.event_note, (l) => l.navReservations),
+  ],
   ShellTab(AppRoutes.notifications, Icons.notifications_none_outlined, Icons.notifications, (l) => l.navNotifications),
   ShellTab(AppRoutes.profile, Icons.person_outline, Icons.person, (l) => l.navProfile),
 ];

@@ -43,6 +43,17 @@ class ReservationRepository {
       .snapshots()
       .map(_parse);
 
+  /// How many pickups were completed, as the donor or as the receiver (dashboard). A
+  /// count query: about one read per 1000 counted, and right even past the list limit.
+  Future<int> countCompleted(String uid, {required bool asDonor}) async {
+    final snap = await _col
+        .where(asDonor ? 'donorId' : 'receiverId', isEqualTo: uid)
+        .where('status', isEqualTo: ReservationStatus.completed.name)
+        .count()
+        .get();
+    return snap.count ?? 0;
+  }
+
   Stream<Reservation?> watchOne(String id) =>
       _col.doc(id).snapshots().map((doc) => doc.exists ? Reservation.fromMap(doc.id, doc.data()!) : null);
 

@@ -20,3 +20,8 @@ final donationProvider = StreamProvider.family<Donation?, String>(
 final availableDonationsProvider = FutureProvider<List<Donation>>(
   (ref) => ref.watch(donationRepositoryProvider).fetchAvailable(DateTime.now()),
 );
+
+/// A donor's donations that can be reserved now (their public profile).
+final availableDonationsOfProvider = StreamProvider.family<List<Donation>, String>(
+  (ref, donorId) => ref.watch(donationRepositoryProvider).watchAvailableOf(donorId, DateTime.now()),
+);

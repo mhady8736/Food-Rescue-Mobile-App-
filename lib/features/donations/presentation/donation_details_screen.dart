@@ -15,6 +15,7 @@ import '../../../shared/widgets/osm_map.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../auth/application/session.dart';
 import '../../auth/domain/app_user.dart';
+import '../../profile/presentation/profile_labels.dart';
 import '../../reservations/application/reservation_providers.dart';
 import '../../reservations/data/reservation_repository.dart';
 import '../../reservations/domain/reservation.dart';
@@ -108,6 +109,8 @@ class _Details extends ConsumerWidget {
               AppCard(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: ListTile(
+                  onTap: () => context.push(AppRoutes.user(donation.donorId)),
+                  trailing: const Icon(Icons.chevron_right),
                   leading: const CircleAvatar(
                     backgroundColor: AppColors.mint,
                     child: Icon(Icons.volunteer_activism_outlined, color: AppColors.primary),
@@ -176,8 +179,7 @@ class _Details extends ConsumerWidget {
 
   static String _rating(AppLocalizations l10n, AppUser? donor) {
     if (donor == null || donor.ratingCount == 0) return l10n.noReviews;
-    final average = donor.ratingTotal / donor.ratingCount;
-    return l10n.reviewsSummary(donor.ratingCount, average.toStringAsFixed(1));
+    return l10n.reviewsSummary(donor.ratingCount, l10n.ratingNumber(donor.ratingAverage!));
   }
 }
 

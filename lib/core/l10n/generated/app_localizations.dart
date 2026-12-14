@@ -62,7 +62,8 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -81,13 +83,17 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
 
   /// App name (website: common.brand).
   ///
@@ -530,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAdminText.
   ///
   /// In en, this message translates to:
-  /// **'Admin tools will be added in a later step.'**
+  /// **'Counts of users, donations and reservations. Manage them from the tabs below.'**
   String get homeAdminText;
 
   /// No description provided for @addDonation.
@@ -2140,9 +2146,640 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 hr ago} other{{count} hrs ago}}'**
   String hoursAgo(int count);
+
+  /// No description provided for @starsOutOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} out of 5 stars'**
+  String starsOutOf5(String rating);
+
+  /// No description provided for @starsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String starsCount(int count);
+
+  /// No description provided for @reviewCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String reviewCountShort(int count);
+
+  /// No description provided for @ratingBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Based on 1 review} other{Based on {count} reviews}}'**
+  String ratingBasedOn(int count);
+
+  /// No description provided for @noRatingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noRatingYet;
+
+  /// No description provided for @rateDonorPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your pickup from {name}? Your rating helps other receivers.'**
+  String rateDonorPrompt(String name);
+
+  /// No description provided for @rateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the donor'**
+  String get rateAction;
+
+  /// No description provided for @youRated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You rated 1 star} other{You rated {count} stars}}'**
+  String youRated(int count);
+
+  /// No description provided for @theyRatedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rated you {count, plural, =1{1 star} other{{count} stars}}'**
+  String theyRatedYou(String name, int count);
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {name}'**
+  String rateTitle(String name);
+
+  /// No description provided for @rateText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate each pickup once. Your name and rating are shown on the donor\'s profile.'**
+  String get rateText;
+
+  /// No description provided for @commentOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get commentOptional;
+
+  /// No description provided for @chooseStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 1 to 5 stars.'**
+  String get chooseStars;
+
+  /// No description provided for @sendRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get sendRating;
+
+  /// No description provided for @ratingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your rating was saved.'**
+  String get ratingSaved;
+
+  /// No description provided for @reviewNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate only after the food is picked up.'**
+  String get reviewNotCompleted;
+
+  /// No description provided for @alreadyReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'You already rated this pickup.'**
+  String get alreadyReviewed;
+
+  /// No description provided for @userStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get userStatusActive;
+
+  /// No description provided for @userStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get userStatusSuspended;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {date}'**
+  String memberSince(String date);
+
+  /// No description provided for @publicProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get publicProfileTitle;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile isn\'t available.'**
+  String get profileUnavailable;
+
+  /// No description provided for @availableNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get availableNowTitle;
+
+  /// No description provided for @noAvailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing available from this donor right now.'**
+  String get noAvailableNow;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @noReviewsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get noReviewsReceived;
+
+  /// No description provided for @reviewFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For: {food}'**
+  String reviewFor(String food);
+
+  /// No description provided for @viewPublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View my public profile'**
+  String get viewPublicProfile;
+
+  /// No description provided for @cantBeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be changed'**
+  String get cantBeChanged;
+
+  /// No description provided for @profileAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get profileAddress;
+
+  /// No description provided for @locationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the map'**
+  String get locationSaved;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
+  /// No description provided for @addressOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get addressOptional;
+
+  /// No description provided for @myLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocationTitle;
+
+  /// No description provided for @myLocationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Used to show food near you. Only you can see it.'**
+  String get myLocationText;
+
+  /// No description provided for @removeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get removeLocation;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get setPasswordTitle;
+
+  /// No description provided for @changePasswordText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password, then the new one.'**
+  String get changePasswordText;
+
+  /// No description provided for @setPasswordText.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in with Google. Set a password to also log in with your email.'**
+  String get setPasswordText;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @repeatPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get repeatPasswordLabel;
+
+  /// No description provided for @samePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one.'**
+  String get samePassword;
+
+  /// No description provided for @passwordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get passwordsDontMatch;
+
+  /// No description provided for @currentPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is wrong.'**
+  String get currentPasswordWrong;
+
+  /// No description provided for @errorRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'For your safety, log out and log in again, then try again.'**
+  String get errorRecentLogin;
+
+  /// No description provided for @passwordAlreadySet.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has a password.'**
+  String get passwordAlreadySet;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Password set. You can now log in with your email too.'**
+  String get passwordSet;
+
+  /// No description provided for @statActiveDonations.
+  ///
+  /// In en, this message translates to:
+  /// **'Active donations'**
+  String get statActiveDonations;
+
+  /// No description provided for @statCompletedPickups.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed pickups'**
+  String get statCompletedPickups;
+
+  /// No description provided for @statWaitingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your confirmation'**
+  String get statWaitingConfirm;
+
+  /// No description provided for @statMyRating.
+  ///
+  /// In en, this message translates to:
+  /// **'My rating'**
+  String get statMyRating;
+
+  /// No description provided for @statActiveReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Active reservations'**
+  String get statActiveReservations;
+
+  /// No description provided for @statNearMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Available near me'**
+  String get statNearMe;
+
+  /// No description provided for @statAvailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get statAvailableNow;
+
+  /// No description provided for @needsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your action'**
+  String get needsAction;
+
+  /// No description provided for @actionNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Action needed'**
+  String get actionNeededTitle;
+
+  /// No description provided for @actionNeededText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm soon: the receiver sees your phone only after you confirm.'**
+  String get actionNeededText;
+
+  /// No description provided for @manageReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manageReservations;
+
+  /// No description provided for @nothingWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting'**
+  String get nothingWaitingTitle;
+
+  /// No description provided for @nothingWaitingText.
+  ///
+  /// In en, this message translates to:
+  /// **'New reservations for your donations will appear here.'**
+  String get nothingWaitingText;
+
+  /// No description provided for @seeAllWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{See all {count} waiting}}'**
+  String seeAllWaiting(int count);
+
+  /// No description provided for @firstDonationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your first donation'**
+  String get firstDonationTitle;
+
+  /// No description provided for @firstDonationText.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes a minute: what, how much, when and where. Receivers nearby can then reserve it.'**
+  String get firstDonationText;
+
+  /// No description provided for @myActiveReservationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My active reservations'**
+  String get myActiveReservationsTitle;
+
+  /// No description provided for @noActiveReservationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active reservations'**
+  String get noActiveReservationsTitle;
+
+  /// No description provided for @noActiveReservationsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve food from the list below or from the Browse page.'**
+  String get noActiveReservationsText;
+
+  /// No description provided for @nearestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to you'**
+  String get nearestTitle;
+
+  /// No description provided for @soonestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get soonestTitle;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @dashboardLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location to see the nearest food first.'**
+  String get dashboardLocationHint;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get navOverview;
+
+  /// No description provided for @navUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get navUsers;
+
+  /// No description provided for @navAllDonations.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations'**
+  String get navAllDonations;
+
+  /// No description provided for @adminClaimMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn\'t an admin on the server yet. Run the admin script, then log out and log in again.'**
+  String get adminClaimMissing;
+
+  /// No description provided for @adminUsersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminUsersTitle;
+
+  /// No description provided for @adminDonationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations'**
+  String get adminDonationsTitle;
+
+  /// No description provided for @adminUsersSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, or type an email'**
+  String get adminUsersSearch;
+
+  /// No description provided for @allRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles'**
+  String get allRoles;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allStatuses;
+
+  /// No description provided for @usersShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 user} other{{count} users}}'**
+  String usersShown(int count);
+
+  /// No description provided for @donationsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 donation} other{{count} donations}}'**
+  String donationsShown(int count);
+
+  /// No description provided for @noUsersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found'**
+  String get noUsersFound;
+
+  /// No description provided for @noDonationsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No donations found'**
+  String get noDonationsFound;
+
+  /// No description provided for @emailSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email search looks for the exact address.'**
+  String get emailSearchHint;
+
+  /// No description provided for @findByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by email'**
+  String get findByEmail;
+
+  /// No description provided for @thisIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get thisIsYou;
+
+  /// No description provided for @suspendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get suspendAction;
+
+  /// No description provided for @activateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get activateAction;
+
+  /// No description provided for @suspendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend {name}?'**
+  String suspendTitle(String name);
+
+  /// No description provided for @activateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate {name}?'**
+  String activateTitle(String name);
+
+  /// No description provided for @suspendText.
+  ///
+  /// In en, this message translates to:
+  /// **'They won\'t be able to post, reserve or change anything until you activate them again.'**
+  String get suspendText;
+
+  /// No description provided for @activateText.
+  ///
+  /// In en, this message translates to:
+  /// **'They can use the app normally again.'**
+  String get activateText;
+
+  /// No description provided for @userSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was suspended.'**
+  String userSuspended(String name);
+
+  /// No description provided for @userActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was activated.'**
+  String userActivated(String name);
+
+  /// No description provided for @cantSuspendSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t suspend your own account.'**
+  String get cantSuspendSelf;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAction;
+
+  /// No description provided for @removeDonationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this donation?'**
+  String get removeDonationTitle;
+
+  /// No description provided for @removeDonationText.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be hidden from everyone, and {name} will be notified.'**
+  String removeDonationText(String name);
+
+  /// No description provided for @removeDonationReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'It is reserved: the reservation will be cancelled and the receiver notified.'**
+  String get removeDonationReserved;
+
+  /// No description provided for @donationRemovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation removed. The donor was notified.'**
+  String get donationRemovedToast;
+
+  /// No description provided for @donationAlreadyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation was already removed.'**
+  String get donationAlreadyRemoved;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2151,7 +2788,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

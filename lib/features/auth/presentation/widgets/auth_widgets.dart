@@ -18,9 +18,7 @@ class AuthScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: showBack,
-        actions: const [
-          Padding(padding: EdgeInsetsDirectional.only(end: 16), child: LanguageSwitch()),
-        ],
+        actions: const [Padding(padding: EdgeInsetsDirectional.only(end: 16), child: LanguageSwitch())],
       ),
       body: SafeArea(
         top: false,
@@ -78,6 +76,7 @@ class PasswordField extends StatefulWidget {
     this.helperText,
     this.isNewPassword = false,
     this.onSubmitted,
+    this.label,
   });
 
   final TextEditingController controller;
@@ -85,6 +84,9 @@ class PasswordField extends StatefulWidget {
   final String? helperText;
   final bool isNewPassword;
   final VoidCallback? onSubmitted;
+
+  /// Defaults to "Password" (e.g. "Current password" on the change-password page).
+  final String? label;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -106,7 +108,7 @@ class _PasswordFieldState extends State<PasswordField> {
       onFieldSubmitted: (_) => widget.onSubmitted?.call(),
       validator: widget.validator,
       decoration: InputDecoration(
-        labelText: l10n.passwordLabel,
+        labelText: widget.label ?? l10n.passwordLabel,
         helperText: widget.helperText,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
@@ -142,10 +144,7 @@ class RolePicker extends StatelessWidget {
             color: selected ? AppColors.mint : AppColors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              side: BorderSide(
-                color: selected ? AppColors.primary : AppColors.inputBorder,
-                width: selected ? 1.5 : 1,
-              ),
+              side: BorderSide(color: selected ? AppColors.primary : AppColors.inputBorder, width: selected ? 1.5 : 1),
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.md),

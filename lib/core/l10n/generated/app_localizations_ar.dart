@@ -13,7 +13,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'إنقاذ الطعام';
 
   @override
-  String get appTagline => 'نوصل فائض الطعام إلى من يحتاجه، حتى يقل الطعام المهدَر.';
+  String get appTagline =>
+      'نوصل فائض الطعام إلى من يحتاجه، حتى يقل الطعام المهدَر.';
 
   @override
   String get languageLabel => 'اللغة';
@@ -75,10 +76,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get step3Title => 'استلمه';
 
   @override
-  String get step3Text => 'يؤكد المتبرع الحجز، فيرى كل منكما رقم هاتف الآخر، ويُستلم الطعام.';
+  String get step3Text =>
+      'يؤكد المتبرع الحجز، فيرى كل منكما رقم هاتف الآخر، ويُستلم الطعام.';
 
   @override
-  String get splashError => 'تعذّر الاتصال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+  String get splashError =>
+      'تعذّر الاتصال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
 
   @override
   String get emailLabel => 'البريد الإلكتروني';
@@ -167,7 +170,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get verifyWhy => 'تأكيد البريد يمنع الحسابات الوهمية، فيثق المتبرعون والمستلمون ببعضهم.';
+  String get verifyWhy =>
+      'تأكيد البريد يمنع الحسابات الوهمية، فيثق المتبرعون والمستلمون ببعضهم.';
 
   @override
   String get verifyCheck => 'أكّدت بريدي';
@@ -181,16 +185,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get verifySent => 'رابط جديد في الطريق إليك. تحقق من بريدك (ومجلد الرسائل غير المرغوب فيها).';
+  String get verifySent =>
+      'رابط جديد في الطريق إليك. تحقق من بريدك (ومجلد الرسائل غير المرغوب فيها).';
 
   @override
-  String get verifyNotYet => 'لم يتم تأكيد بريدك بعد. افتح الرابط الموجود في الرسالة، ثم حاول مرة أخرى.';
+  String get verifyNotYet =>
+      'لم يتم تأكيد بريدك بعد. افتح الرابط الموجود في الرسالة، ثم حاول مرة أخرى.';
 
   @override
   String get forgotTitle => 'إعادة تعيين كلمة المرور';
 
   @override
-  String get forgotSubtitle => 'أدخل البريد الإلكتروني لحسابك، وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
+  String get forgotSubtitle =>
+      'أدخل البريد الإلكتروني لحسابك، وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
 
   @override
   String get forgotSubmit => 'إرسال الرابط';
@@ -234,13 +241,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get homeDonorText => 'لديك فائض طعام اليوم؟ انشره، ويستطيع مستلم قريب منك حجزه.';
+  String get homeDonorText =>
+      'لديك فائض طعام اليوم؟ انشره، ويستطيع مستلم قريب منك حجزه.';
 
   @override
   String get homeReceiverText => 'اعثر على طعام بالقرب منك واحجزه بضغطة واحدة.';
 
   @override
-  String get homeAdminText => 'ستُضاف أدوات الإدارة في خطوة لاحقة.';
+  String get homeAdminText =>
+      'أعداد المستخدمين والتبرعات والحجوزات. أدِرها من التبويبات بالأسفل.';
 
   @override
   String get addDonation => 'أضف تبرعًا';
@@ -264,7 +273,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoonTitle => 'قريبًا في الخطوة التالية';
 
   @override
-  String get comingSoonText => 'نعمل على هذه الصفحة الآن، وستكون جاهزة في إحدى الخطوات القادمة.';
+  String get comingSoonText =>
+      'نعمل على هذه الصفحة الآن، وستكون جاهزة في إحدى الخطوات القادمة.';
 
   @override
   String get profileName => 'الاسم';
@@ -282,7 +292,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNoPhone => 'غير مُضاف';
 
   @override
-  String get profileRoleNote => 'لا يمكن تغيير البريد الإلكتروني أو نوع الحساب.';
+  String get profileRoleNote =>
+      'لا يمكن تغيير البريد الإلكتروني أو نوع الحساب.';
 
   @override
   String get emailConfirmed => 'البريد مؤكَّد';
@@ -297,19 +308,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleAdmin => 'مدير';
 
   @override
-  String get errorInvalidCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+  String get errorInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
 
   @override
-  String get errorEmailTaken => 'يوجد حساب بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول.';
+  String get errorEmailTaken =>
+      'يوجد حساب بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول.';
 
   @override
-  String get errorWeakPassword => 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تجمع بين الحروف والأرقام.';
+  String get errorWeakPassword =>
+      'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تجمع بين الحروف والأرقام.';
 
   @override
-  String get errorNoInternet => 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+  String get errorNoInternet =>
+      'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
-  String get errorTooManyRequests => 'محاولات كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى.';
+  String get errorTooManyRequests =>
+      'محاولات كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى.';
 
   @override
   String get errorAccountDisabled => 'تم تعطيل هذا الحساب.';
@@ -318,10 +334,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorMethodDisabled => 'طريقة تسجيل الدخول هذه غير مفعّلة بعد.';
 
   @override
-  String get errorGoogleNotConfigured => 'تسجيل الدخول باستخدام Google غير مُعدّ لهذا التطبيق بعد.';
+  String get errorGoogleNotConfigured =>
+      'تسجيل الدخول باستخدام Google غير مُعدّ لهذا التطبيق بعد.';
 
   @override
-  String get errorGoogleFailed => 'تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.';
+  String get errorGoogleFailed =>
+      'تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.';
 
   @override
   String get errorForbidden => 'ليست لديك صلاحية للقيام بذلك.';
@@ -417,7 +435,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String unitKg(num count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'كجم');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كجم',
+    );
     return '$_temp0';
   }
 
@@ -534,7 +556,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get donationNewTitle => 'إضافة تبرع';
 
   @override
-  String get donationNewSubtitle => 'أخبر المستلمين بما لديك ومتى يمكنهم استلامه.';
+  String get donationNewSubtitle =>
+      'أخبر المستلمين بما لديك ومتى يمكنهم استلامه.';
 
   @override
   String get donationEditTitle => 'تعديل التبرع';
@@ -546,7 +569,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldDescription => 'الوصف';
 
   @override
-  String get descriptionPlaceholder => 'ما هو الطعام، وكيف هو مُغلَّف، وأي شيء يجب أن يعرفه المستلم؟';
+  String get descriptionPlaceholder =>
+      'ما هو الطعام، وكيف هو مُغلَّف، وأي شيء يجب أن يعرفه المستلم؟';
 
   @override
   String get sectionAmount => 'ما الكمية؟';
@@ -570,7 +594,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get expiresAt => 'تنتهي صلاحية الطعام في';
 
   @override
-  String get timeHint => 'يجب أن ينتهي وقت الاستلام قبل انتهاء صلاحية الطعام (أو معه).';
+  String get timeHint =>
+      'يجب أن ينتهي وقت الاستلام قبل انتهاء صلاحية الطعام (أو معه).';
 
   @override
   String get chooseDateTime => 'اختر التاريخ والوقت';
@@ -591,19 +616,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationAdded => 'تمت إضافة الموقع.';
 
   @override
-  String get locationFailed => 'تعذّر تحديد موقعك. حدّد المكان بالدبوس على الخريطة.';
+  String get locationFailed =>
+      'تعذّر تحديد موقعك. حدّد المكان بالدبوس على الخريطة.';
 
   @override
-  String get locationRequired => 'أضف موقع الاستلام: استخدم الزر أو اضغط على الخريطة.';
+  String get locationRequired =>
+      'أضف موقع الاستلام: استخدم الزر أو اضغط على الخريطة.';
 
   @override
-  String get mapPickHint => 'اضغط على الخريطة لتحديد الموقع، أو اسحب الدبوس لتحريكه.';
+  String get mapPickHint =>
+      'اضغط على الخريطة لتحديد الموقع، أو اسحب الدبوس لتحريكه.';
 
   @override
   String get sectionPhoto => 'الصورة (اختيارية)';
 
   @override
-  String get photoHint => 'صورة واحدة بحد أقصى 5 ميجابايت. نصغّرها ونحذف بيانات الموقع منها قبل الرفع.';
+  String get photoHint =>
+      'صورة واحدة بحد أقصى 5 ميجابايت. نصغّرها ونحذف بيانات الموقع منها قبل الرفع.';
 
   @override
   String get takePhoto => 'الكاميرا';
@@ -712,7 +741,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupEndAfterStart => 'نهاية الاستلام يجب أن تكون بعد بدايته.';
 
   @override
-  String get pickupBeforeExpiry => 'يجب أن ينتهي الاستلام قبل انتهاء صلاحية الطعام (أو معه).';
+  String get pickupBeforeExpiry =>
+      'يجب أن ينتهي الاستلام قبل انتهاء صلاحية الطعام (أو معه).';
 
   @override
   String photoTooBig(int mb) {
@@ -738,7 +768,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorDonationNotFound => 'التبرع غير موجود.';
 
   @override
-  String get errorDonationChanged => 'تغيّر هذا التبرع للتو. حدّث الصفحة وحاول مرة أخرى.';
+  String get errorDonationChanged =>
+      'تغيّر هذا التبرع للتو. حدّث الصفحة وحاول مرة أخرى.';
 
   @override
   String get errorReservedNoDelete => 'هذا التبرع محجوز ولا يمكن حذفه.';
@@ -793,7 +824,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyFilteredTitle => 'لا يوجد طعام يطابق بحثك';
 
   @override
-  String get emptyFilteredText => 'جرّب نوع طعام آخر أو مسافة أكبر، أو امسح البحث.';
+  String get emptyFilteredText =>
+      'جرّب نوع طعام آخر أو مسافة أكبر، أو امسح البحث.';
 
   @override
   String get clearFilters => 'مسح الفلاتر';
@@ -808,7 +840,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filtersTitle => 'الفلاتر';
 
   @override
-  String get locationOffBanner => 'فعّل الموقع لترى أقرب طعام أولًا وتفلتر حسب المسافة.';
+  String get locationOffBanner =>
+      'فعّل الموقع لترى أقرب طعام أولًا وتفلتر حسب المسافة.';
 
   @override
   String get mapAttribution => 'مساهمو OpenStreetMap';
@@ -901,7 +934,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myDonationsEmptyTitle => 'لم تنشر أي تبرعات بعد';
 
   @override
-  String get myDonationsEmptyText => 'هل لديك فائض طعام اليوم؟ انشره ليتمكن المستلمون القريبون من حجزه.';
+  String get myDonationsEmptyText =>
+      'هل لديك فائض طعام اليوم؟ انشره ليتمكن المستلمون القريبون من حجزه.';
 
   @override
   String get postFirst => 'انشر أول تبرع لك';
@@ -920,10 +954,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notNow => 'ليس الآن';
 
   @override
-  String get locationDeniedForever => 'الوصول إلى الموقع متوقف لتطبيق Food Rescue. يمكنك تفعيله من الإعدادات.';
+  String get locationDeniedForever =>
+      'الوصول إلى الموقع متوقف لتطبيق Food Rescue. يمكنك تفعيله من الإعدادات.';
 
   @override
-  String get locationServiceOff => 'خدمة الموقع (GPS) في هاتفك متوقفة. شغّلها وحاول مرة أخرى.';
+  String get locationServiceOff =>
+      'خدمة الموقع (GPS) في هاتفك متوقفة. شغّلها وحاول مرة أخرى.';
 
   @override
   String get openSettings => 'فتح الإعدادات';
@@ -941,10 +977,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingText => 'في انتظار تأكيد المتبرع. سيصلك إشعار.';
 
   @override
-  String get confirmedText => 'تم التأكيد! رقم هاتف المتبرع موجود في صفحة الحجوزات.';
+  String get confirmedText =>
+      'تم التأكيد! رقم هاتف المتبرع موجود في صفحة الحجوزات.';
 
   @override
-  String get completedText => 'لقد استلمت هذا الطعام. شكرًا لك على إنقاذ الطعام!';
+  String get completedText =>
+      'لقد استلمت هذا الطعام. شكرًا لك على إنقاذ الطعام!';
 
   @override
   String get cancelledText => 'أُلغي هذا الحجز.';
@@ -975,10 +1013,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabPast => 'السابقة';
 
   @override
-  String get reservationsReceiverIntro => 'الطعام الذي حجزته. يظهر رقم هاتف المتبرع بعد تأكيده.';
+  String get reservationsReceiverIntro =>
+      'الطعام الذي حجزته. يظهر رقم هاتف المتبرع بعد تأكيده.';
 
   @override
-  String get reservationsDonorIntro => 'الأشخاص الذين حجزوا تبرعاتك. أكّد حجوزاتهم، ثم سجّل استلامها.';
+  String get reservationsDonorIntro =>
+      'الأشخاص الذين حجزوا تبرعاتك. أكّد حجوزاتهم، ثم سجّل استلامها.';
 
   @override
   String get emptyActiveTitle => 'لا توجد حجوزات حالية';
@@ -1115,10 +1155,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorDonationExpired => 'انتهت صلاحية هذا التبرع.';
 
   @override
-  String get errorReservationTooSoon => 'من فضلك انتظر دقيقة قبل أن تحجز مرة أخرى.';
+  String get errorReservationTooSoon =>
+      'من فضلك انتظر دقيقة قبل أن تحجز مرة أخرى.';
 
   @override
-  String get errorReservationChanged => 'تغيّر هذا الحجز للتو. راجعه وحاول مرة أخرى.';
+  String get errorReservationChanged =>
+      'تغيّر هذا الحجز للتو. راجعه وحاول مرة أخرى.';
 
   @override
   String get errorReservationNotFound => 'هذا الحجز لم يعد موجودًا.';
@@ -1134,7 +1176,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String unreadCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count غير مقروءة');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غير مقروءة',
+    );
     return '$_temp0';
   }
 
@@ -1230,4 +1276,437 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String starsOutOf5(String rating) {
+    return '$rating من 5 نجوم';
+  }
+
+  @override
+  String starsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نجمة',
+      many: '$count نجمة',
+      few: '$count نجوم',
+      two: 'نجمتان',
+      one: 'نجمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      many: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بناءً على $count تقييم',
+      many: 'بناءً على $count تقييمًا',
+      few: 'بناءً على $count تقييمات',
+      two: 'بناءً على تقييمين',
+      one: 'بناءً على تقييم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noRatingYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String rateDonorPrompt(String name) {
+    return 'كيف كانت تجربة الاستلام من $name؟ تقييمك يساعد المستلمين الآخرين.';
+  }
+
+  @override
+  String get rateAction => 'قيّم المتبرع';
+
+  @override
+  String youRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قيّمت بـ $count نجمة',
+      many: 'قيّمت بـ $count نجمة',
+      few: 'قيّمت بـ $count نجوم',
+      two: 'قيّمت بنجمتين',
+      one: 'قيّمت بنجمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String theyRatedYou(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نجمة',
+      few: '$count نجوم',
+      two: 'نجمتين',
+      one: 'نجمة واحدة',
+    );
+    return 'قيّمك $name بـ $_temp0';
+  }
+
+  @override
+  String rateTitle(String name) {
+    return 'قيّم $name';
+  }
+
+  @override
+  String get rateText =>
+      'يمكنك تقييم كل عملية استلام مرة واحدة فقط. يظهر اسمك وتقييمك في الملف الشخصي للمتبرع.';
+
+  @override
+  String get commentOptional => 'تعليق (اختياري)';
+
+  @override
+  String get chooseStars => 'اختر من نجمة إلى 5 نجوم.';
+
+  @override
+  String get sendRating => 'إرسال التقييم';
+
+  @override
+  String get ratingSaved => 'شكرًا لك! تم حفظ تقييمك.';
+
+  @override
+  String get reviewNotCompleted => 'يمكنك التقييم فقط بعد استلام الطعام.';
+
+  @override
+  String get alreadyReviewed => 'لقد قيّمت عملية الاستلام هذه من قبل.';
+
+  @override
+  String get userStatusActive => 'نشط';
+
+  @override
+  String get userStatusSuspended => 'موقوف';
+
+  @override
+  String memberSince(String date) {
+    return 'عضو منذ $date';
+  }
+
+  @override
+  String get publicProfileTitle => 'الملف الشخصي';
+
+  @override
+  String get profileUnavailable => 'هذا الملف الشخصي غير متاح.';
+
+  @override
+  String get availableNowTitle => 'المتاح الآن';
+
+  @override
+  String get noAvailableNow => 'لا يوجد شيء متاح من هذا المتبرع حاليًا.';
+
+  @override
+  String get reviewsTitle => 'التقييمات';
+
+  @override
+  String get noReviewsReceived => 'لا توجد تقييمات بعد.';
+
+  @override
+  String reviewFor(String food) {
+    return 'عن: $food';
+  }
+
+  @override
+  String get viewPublicProfile => 'عرض ملفي العام';
+
+  @override
+  String get cantBeChanged => 'لا يمكن تغييره';
+
+  @override
+  String get profileAddress => 'العنوان';
+
+  @override
+  String get locationSaved => 'محفوظ على الخريطة';
+
+  @override
+  String get editProfileTitle => 'تعديل الملف الشخصي';
+
+  @override
+  String get profileSaved => 'تم حفظ الملف الشخصي.';
+
+  @override
+  String get addressOptional => 'العنوان (اختياري)';
+
+  @override
+  String get myLocationTitle => 'موقعي';
+
+  @override
+  String get myLocationText =>
+      'اختياري. يُستخدم لعرض الطعام القريب منك، ولا يراه أحد غيرك.';
+
+  @override
+  String get removeLocation => 'إزالة الموقع';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get setPasswordTitle => 'تعيين كلمة مرور';
+
+  @override
+  String get changePasswordText =>
+      'أدخل كلمة المرور الحالية، ثم كلمة المرور الجديدة.';
+
+  @override
+  String get setPasswordText =>
+      'لقد سجّلت الدخول بحساب Google. عيّن كلمة مرور لتتمكن أيضًا من الدخول ببريدك الإلكتروني.';
+
+  @override
+  String get currentPasswordLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get repeatPasswordLabel => 'أعد كتابة كلمة المرور الجديدة';
+
+  @override
+  String get samePassword => 'يجب أن تختلف كلمة المرور الجديدة عن الحالية.';
+
+  @override
+  String get passwordsDontMatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get currentPasswordWrong => 'كلمة المرور الحالية غير صحيحة.';
+
+  @override
+  String get errorRecentLogin =>
+      'لأمانك، سجّل الخروج ثم سجّل الدخول من جديد، وبعدها حاول مرة أخرى.';
+
+  @override
+  String get passwordAlreadySet => 'هذا الحساب لديه كلمة مرور بالفعل.';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور.';
+
+  @override
+  String get passwordSet =>
+      'تم تعيين كلمة المرور. يمكنك الآن الدخول ببريدك الإلكتروني أيضًا.';
+
+  @override
+  String get statActiveDonations => 'تبرعات نشطة';
+
+  @override
+  String get statCompletedPickups => 'عمليات استلام مكتملة';
+
+  @override
+  String get statWaitingConfirm => 'بانتظار تأكيدك';
+
+  @override
+  String get statMyRating => 'تقييمي';
+
+  @override
+  String get statActiveReservations => 'حجوزات حالية';
+
+  @override
+  String get statNearMe => 'متاح بالقرب مني';
+
+  @override
+  String get statAvailableNow => 'متاح الآن';
+
+  @override
+  String get needsAction => 'يحتاج إجراءً منك';
+
+  @override
+  String get actionNeededTitle => 'مطلوب منك';
+
+  @override
+  String get actionNeededText =>
+      'أكّد سريعًا: لا يرى المستلم رقم هاتفك إلا بعد تأكيدك.';
+
+  @override
+  String get manageReservations => 'إدارة';
+
+  @override
+  String get nothingWaitingTitle => 'لا يوجد شيء بانتظارك';
+
+  @override
+  String get nothingWaitingText => 'ستظهر هنا الحجوزات الجديدة على تبرعاتك.';
+
+  @override
+  String seeAllWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض كل الحجوزات المنتظرة ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firstDonationTitle => 'انشر أول تبرع لك';
+
+  @override
+  String get firstDonationText =>
+      'يستغرق الأمر دقيقة: ماذا، وكم، ومتى، وأين. بعدها يمكن للمستلمين القريبين حجزه.';
+
+  @override
+  String get myActiveReservationsTitle => 'حجوزاتي الحالية';
+
+  @override
+  String get noActiveReservationsTitle => 'لا توجد حجوزات حالية';
+
+  @override
+  String get noActiveReservationsText =>
+      'احجز طعامًا من القائمة بالأسفل أو من صفحة التصفح.';
+
+  @override
+  String get nearestTitle => 'الأقرب إليك';
+
+  @override
+  String get soonestTitle => 'المتاح الآن';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get dashboardLocationHint => 'شارك موقعك لترى الطعام الأقرب أولًا.';
+
+  @override
+  String get navOverview => 'نظرة عامة';
+
+  @override
+  String get navUsers => 'المستخدمون';
+
+  @override
+  String get navAllDonations => 'التبرعات';
+
+  @override
+  String get adminClaimMissing =>
+      'حسابك ليس مشرفًا على الخادم بعد. شغّل سكربت المشرف، ثم سجّل الخروج وادخل من جديد.';
+
+  @override
+  String get adminUsersTitle => 'المستخدمون';
+
+  @override
+  String get adminDonationsTitle => 'التبرعات';
+
+  @override
+  String get adminUsersSearch => 'ابحث بالاسم أو اكتب بريدًا إلكترونيًا';
+
+  @override
+  String get allRoles => 'كل الأدوار';
+
+  @override
+  String get allStatuses => 'الكل';
+
+  @override
+  String usersShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مستخدم',
+      many: '$count مستخدمًا',
+      few: '$count مستخدمين',
+      two: 'مستخدمان',
+      one: 'مستخدم واحد',
+      zero: 'لا يوجد مستخدمون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String donationsShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تبرع',
+      many: '$count تبرعًا',
+      few: '$count تبرعات',
+      two: 'تبرعان',
+      one: 'تبرع واحد',
+      zero: 'لا توجد تبرعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noUsersFound => 'لم يُعثر على مستخدمين';
+
+  @override
+  String get noDonationsFound => 'لم يُعثر على تبرعات';
+
+  @override
+  String get emailSearchHint => 'البحث بالبريد يبحث عن العنوان بالضبط.';
+
+  @override
+  String get findByEmail => 'ابحث بالبريد';
+
+  @override
+  String get thisIsYou => 'أنت';
+
+  @override
+  String get suspendAction => 'إيقاف';
+
+  @override
+  String get activateAction => 'تفعيل';
+
+  @override
+  String suspendTitle(String name) {
+    return 'إيقاف $name؟';
+  }
+
+  @override
+  String activateTitle(String name) {
+    return 'تفعيل $name؟';
+  }
+
+  @override
+  String get suspendText =>
+      'لن يتمكن من النشر أو الحجز أو تغيير أي شيء حتى تعيد تفعيله.';
+
+  @override
+  String get activateText => 'سيتمكن من استخدام التطبيق بشكل طبيعي مرة أخرى.';
+
+  @override
+  String userSuspended(String name) {
+    return 'تم إيقاف $name.';
+  }
+
+  @override
+  String userActivated(String name) {
+    return 'تم تفعيل $name.';
+  }
+
+  @override
+  String get cantSuspendSelf => 'لا يمكنك إيقاف حسابك أنت.';
+
+  @override
+  String get removeAction => 'إزالة';
+
+  @override
+  String get removeDonationTitle => 'إزالة هذا التبرع؟';
+
+  @override
+  String removeDonationText(String name) {
+    return 'سيُخفى عن الجميع، وسيصل إشعار إلى $name.';
+  }
+
+  @override
+  String get removeDonationReserved =>
+      'هذا التبرع محجوز: سيُلغى الحجز ويصل إشعار إلى المستلم.';
+
+  @override
+  String get donationRemovedToast =>
+      'تمت إزالة التبرع، ووصل إشعار إلى المتبرع.';
+
+  @override
+  String get donationAlreadyRemoved => 'هذا التبرع أُزيل بالفعل.';
 }

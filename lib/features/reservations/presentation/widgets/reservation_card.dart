@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/open_external.dart';
@@ -12,6 +14,9 @@ import '../../../auth/application/session.dart';
 import '../../../donations/application/donation_providers.dart';
 import '../../../donations/presentation/donation_labels.dart';
 import '../../../donations/presentation/widgets/donation_card.dart';
+import '../../../home/application/dashboard_providers.dart';
+import '../../../profile/presentation/widgets/donor_rating.dart';
+import '../../../reviews/presentation/review_section.dart';
 import '../../application/reservation_providers.dart';
 import '../../data/reservation_repository.dart';
 import '../../domain/reservation.dart';
@@ -20,6 +25,70 @@ import 'status_timeline.dart';
 
 /// One reservation: the food, pickup window and place, the other person (and their
 /// phone once confirmed), the timeline, and the buttons this person may use now.
+/// Runs one step of a reservation (confirm, picked up, cancel) with the same questions
+/// and messages wherever it is offered (the card, the donor dashboard). Cancelling and
+/// "picked up" ask first; confirming doesn't (it can still be cancelled afterwards).
+/// Returns true when it was done.
+/// [onStart] runs once the person has said yes, right before the write (to show a spinner).
+Future<bool> runReservationAction(
+  BuildContext context,
+  WidgetRef ref,
+  Reservation r,
+  ReservationAction action, {
+  VoidCallback? onStart,
+}) async {
+  final me = ref.read(sessionProvider).user;
+  if (me == null) return false;
+  final l10n = context.l10n;
+  final other = r.otherName(me.uid);
+
+  if (action != ReservationAction.confirm) {
+    final cancel = action == ReservationAction.cancel;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(cancel ? l10n.cancelReservationTitle : l10n.completeTitle),
+        content: Text(cancel ? l10n.cancelReservationText(other) : l10n.completeText(other)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.keepIt)),
+          FilledButton(
+            style: cancel ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(cancel ? l10n.yesCancel : l10n.yesPickedUp),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return false;
+  }
+
+  final messenger = ScaffoldMessenger.of(context);
+  onStart?.call();
+  try {
+    await ref.read(reservationRepositoryProvider).act(r.id, action, uid: me.uid, name: me.name);
+    // A cancelled donation can go back on the Browse list, which loads once; a pickup
+    // changes the dashboard's "completed pickups" count.
+    if (context.mounted) {
+      if (action == ReservationAction.cancel) ref.invalidate(availableDonationsProvider);
+      if (action == ReservationAction.complete) ref.invalidate(completedPickupsProvider);
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (action) {
+          ReservationAction.confirm => l10n.confirmedToast,
+          ReservationAction.complete => l10n.completedToast,
+          ReservationAction.cancel => l10n.cancelledToast,
+        }),
+      ),
+    );
+    return true;
+  } catch (e) {
+    debugPrint('[Reservation] ${action.name} failed: $e');
+    messenger.showSnackBar(SnackBar(content: Text(friendlyError(l10n, e))));
+    return false;
+  }
+}
+
 class ReservationCard extends ConsumerStatefulWidget {
   const ReservationCard({super.key, required this.reservation, this.onTap});
 
@@ -36,62 +105,8 @@ class _ReservationCardState extends ConsumerState<ReservationCard> {
   ReservationAction? _busy;
 
   Future<void> _run(ReservationAction action) async {
-    final r = widget.reservation;
-    final me = ref.read(sessionProvider).user;
-    if (me == null) return;
-    final l10n = context.l10n;
-    final other = r.otherName(me.uid);
-
-    if (action != ReservationAction.confirm) {
-      final ok = await _ask(
-        title: action == ReservationAction.cancel ? l10n.cancelReservationTitle : l10n.completeTitle,
-        text: action == ReservationAction.cancel ? l10n.cancelReservationText(other) : l10n.completeText(other),
-        yes: action == ReservationAction.cancel ? l10n.yesCancel : l10n.yesPickedUp,
-        danger: action == ReservationAction.cancel,
-      );
-      if (ok != true || !mounted) return;
-    }
-
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = action);
-    try {
-      await ref.read(reservationRepositoryProvider).act(r.id, action, uid: me.uid, name: me.name);
-      // A cancelled donation can go back on the Browse list, which loads once.
-      if (mounted && action == ReservationAction.cancel) ref.invalidate(availableDonationsProvider);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(switch (action) {
-            ReservationAction.confirm => l10n.confirmedToast,
-            ReservationAction.complete => l10n.completedToast,
-            ReservationAction.cancel => l10n.cancelledToast,
-          }),
-        ),
-      );
-    } catch (e) {
-      debugPrint('[Reservation] ${action.name} failed: $e');
-      messenger.showSnackBar(SnackBar(content: Text(friendlyError(l10n, e))));
-    } finally {
-      if (mounted) setState(() => _busy = null);
-    }
-  }
-
-  Future<bool?> _ask({required String title, required String text, required String yes, required bool danger}) {
-    final l10n = context.l10n;
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(text),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.keepIt)),
-          FilledButton(
-            style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(yes),
-          ),
-        ],
-      ),
-    );
+    await runReservationAction(context, ref, widget.reservation, action, onStart: () => setState(() => _busy = action));
+    if (mounted) setState(() => _busy = null);
   }
 
   @override
@@ -159,6 +174,11 @@ class _ReservationCardState extends ConsumerState<ReservationCard> {
               ],
               const SizedBox(height: 16),
               StatusTimeline(reservation: r),
+              // After the pickup: the receiver rates the donor once; both see the stars.
+              if (r.status == ReservationStatus.completed) ...[
+                const SizedBox(height: 12),
+                ReviewSection(reservation: r, myUid: uid),
+              ],
               if (actions.isNotEmpty || (!iAmDonor && r.status.isActive)) ...[
                 const SizedBox(height: 16),
                 Wrap(
@@ -290,7 +310,13 @@ class _Person extends ConsumerWidget {
                 otherIsDonor ? l10n.roleDonor : l10n.roleReceiver,
                 style: text.labelMedium!.copyWith(color: AppColors.muted),
               ),
-              Text(name, style: text.titleSmall),
+              // Tap the name for their public profile (with the donor's rating).
+              InkWell(
+                onTap: () => context.push(AppRoutes.user(r.otherId(myUid))),
+                child: otherIsDonor
+                    ? DonorRatingLine(donorId: r.donorId, donorName: name, style: text.titleSmall)
+                    : Text(name, style: text.titleSmall),
+              ),
               const SizedBox(height: 4),
               phone,
             ],

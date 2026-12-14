@@ -1,3 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../core/geo/geo.dart';
+
 /// Account types. Chosen once at sign-up (donor or receiver); `admin` is only
 /// ever set by the admin script (docs/data-model.md, section 11.1).
 enum UserRole {
@@ -32,6 +36,7 @@ class AppUser {
     required this.status,
     this.ratingTotal = 0,
     this.ratingCount = 0,
+    this.createdAt,
   });
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) {
@@ -44,6 +49,7 @@ class AppUser {
       status: UserStatus.parse(data['status']),
       ratingTotal: (data['ratingTotal'] as num?)?.toInt() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
     );
   }
 
@@ -54,7 +60,14 @@ class AppUser {
   final int ratingTotal;
   final int ratingCount;
 
+  /// "Member since" on the public profile. null for a moment right after sign-up.
+  final DateTime? createdAt;
+
   bool get isSuspended => status == UserStatus.suspended;
+
+  /// Average stars (1-5), or null before the first review. Worked out here, never stored
+  /// (section 2: the rules can check a total and a count, not an average).
+  double? get ratingAverage => ratingCount == 0 ? null : ratingTotal / ratingCount;
 
   @override
   bool operator ==(Object other) =>
@@ -72,15 +85,28 @@ class AppUser {
 
 /// The private data in `users/{uid}/private/profile` (only the owner and admins can read it).
 class PrivateProfile {
-  const PrivateProfile({required this.email, this.phone, this.address});
+  const PrivateProfile({required this.email, this.phone, this.address, this.location});
 
-  factory PrivateProfile.fromMap(Map<String, dynamic> data) => PrivateProfile(
-    email: data['email'] as String? ?? '',
-    phone: data['phone'] as String?,
-    address: data['address'] as String?,
-  );
+  factory PrivateProfile.fromMap(Map<String, dynamic> data) {
+    final loc = data['location'];
+    return PrivateProfile(
+      email: data['email'] as String? ?? '',
+      phone: data['phone'] as String?,
+      address: data['address'] as String?,
+      location: loc is GeoPoint ? GeoPoint2(loc.latitude, loc.longitude) : null,
+    );
+  }
 
   final String email;
   final String? phone;
   final String? address;
+
+  /// The saved "my location": the default point for "food near me".
+  final GeoPoint2? location;
+}
+
+/// Limits for the profile form (same as the website and firestore.rules).
+abstract final class ProfileLimits {
+  static const phoneMax = 30;
+  static const addressMax = 300;
 }

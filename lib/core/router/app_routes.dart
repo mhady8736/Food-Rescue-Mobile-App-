@@ -18,11 +18,21 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
   static const profile = '/profile';
 
+  // Admin tabs (accounts with the admin role)
+  static const adminUsers = '/admin/users';
+  static const adminDonations = '/admin/donations';
+
   // Full-screen pages opened from the tabs
   static const addDonation = '/donations/new';
   static const donationDetails = '/donations/:id';
   static const donationEdit = '/donations/:id/edit';
   static const reservationDetails = '/reservations/:id';
+  static const editProfile = '/profile/edit';
+  static const changePassword = '/profile/password';
+  static const userProfile = '/users/:id';
+
+  /// Address of someone's public profile, e.g. /users/abc123.
+  static String user(String id) => '/users/$id';
 
   /// Address of one donation, e.g. /donations/abc123.
   static String donation(String id) => '/donations/$id';
@@ -45,4 +55,5 @@ abstract final class AppRoutes {
   /// Tabs and pages that belong to one role only.
   static const donorOnly = {myDonations, addDonation};
   static const receiverOnly = {browse};
+  static const adminOnly = {adminUsers, adminDonations};
 }

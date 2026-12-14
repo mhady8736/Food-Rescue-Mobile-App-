@@ -39,7 +39,7 @@ Anyone signed in can read it. It has **no email, phone or address**.
 
 ### `users/{uid}/private/profile`: private data (one document, id `profile`)
 
-Only the owner (and admins) can read or write it.
+Only the owner can write it; the owner and admins can read it. *(Step 7: after sign-up, changes need an active account. Admins find an account by exact email with a collection-group query on `private`, `email ==`.)*
 
 | Field | Type | Notes |
 |---|---|---|
@@ -200,6 +200,8 @@ Single-field indexes are automatic. These **composite** indexes go into `firesto
 | 5 | reservations | `donorId` ↑, `reservedAt` ↓ | Donor's Reservations tab (same idea) |
 | 6 | reviews | `revieweeId` ↑, `createdAt` ↓ | Reviews on a profile |
 | 7 | notifications | `userId` ↑, `createdAt` ↓ | Notification list |
+| 9 | donations | `donorId` ↑, `status` ↑, `expiryTime` ↑ | *(Step 7)* "Available now" on a donor's public profile |
+| 10 | `private` (collection group) | `email` ↑, single field | *(Step 7)* Admin search by email (a field override in `firestore.indexes.json`) |
 | 8 | notifications | — | *(Step 6: not needed.)* The badge is a live query `userId == me && isRead == false` with no `orderBy`, which the automatic single-field indexes already serve. |
 
 The impact and stats numbers use Firestore **count queries** (`count()`). One count query costs about 1 read for every 1000 documents counted.
@@ -299,7 +301,8 @@ What this guarantees:
 1. The person signs up normally in the app.
 2. We run a one-time Node script once: `scripts/admin/set-admin.mjs <email>` (package `firebase-admin`). It:
    - sets the custom claim `{ admin: true }` with `auth.setCustomUserClaims(uid, ...)`;
-   - sets `users/{uid}.role = 'admin'` (for display).
+   - sets `users/{uid}.role = 'admin'` (for display), and remembers the old role in `roleBeforeAdmin`;
+   - `--remove` takes the claim away and puts the old role back.
    The Admin SDK bypasses the rules. That is exactly why only someone holding the project's credentials can run it.
 3. Credentials: a service-account key downloaded from the Firebase console (Project settings → Service accounts → Generate new private key). It is saved as `D:\dev\secrets\food-rescue-admin.json`, **outside the project folder**, so git can't see it at all.
    - **How the script finds it:** the script never contains a path. It calls `initializeApp({ credential: applicationDefault() })`, and `firebase-admin` reads the path from the environment variable `GOOGLE_APPLICATION_CREDENTIALS`, which we set only in the terminal that runs the script:
@@ -381,6 +384,10 @@ Why fake values are impossible:
 
 The alternative, a Cloud Function that recalculates the average, has simpler rules but needs the Blaze plan (see 11.3).
 
+### 11.2b Admin "remove donation" *(Step 7)*
+
+One transaction from the admin's app: the donation → `removed` (only `status`, `activeReservationId: null` and `updatedAt` change); if it had an active reservation, that reservation → `cancelled` with `cancelledBy: 'admin'`; plus the notices above. The rules require the admin claim **and** an active admin account, and every part must be present in the same write.
+
 ### 11.3 Notifications
 
 **Who writes them:** the person who does the action. They write the notification for the other person in the **same batch or transaction** as the action itself. There is no server.
@@ -393,8 +400,9 @@ The alternative, a Cloud Function that recalculates the average, has simpler rul
 | `reservation_confirmed` | donor | receiver | The reservation goes `pending` → `confirmed`, and the sender is its donor. |
 | `reservation_completed` | donor | receiver | The reservation goes `confirmed` → `completed`. |
 | `reservation_cancelled` | either side | the other side | The reservation goes `pending`/`confirmed` → `cancelled`, and `cancelledBy` matches the sender. |
-| `review_received` | receiver | donor | The review did not exist before and exists after. |
-| `donation_removed`, `reservation_removed` | admin | the owner | `isAdmin()` only. Auto id. |
+| `review_received` | receiver | donor | The review did not exist before and exists after. Id `{rid}_review_received`; `params` = `{name, foodType, quantity, unit, rating}` with `rating` equal to the review's stars. |
+| `donation_removed` | admin | the donor | *(Step 7)* Id `{donationId}_donation_removed`. The donation goes from any status except `removed` → `removed` in the same write. `params` = `{foodType, quantity, unit}` from the donation, `fromUserId == null`, `reservationId == null`. |
+| `reservation_removed` | admin | the receiver | *(Step 7)* Id `{rid}_reservation_removed`. The reservation goes `pending`/`confirmed` → `cancelled` with `cancelledBy == 'admin'` in the same write. |
 | `donation_nearby` | nobody for now | | Refused until we have Cloud Functions (section 9). |
 
 Every non-admin notification must also pass these checks:

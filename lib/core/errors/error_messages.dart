@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../features/admin/domain/admin_models.dart';
 import '../../features/donations/data/photo_processing.dart';
 import '../../features/reservations/domain/reservation.dart';
+import '../../features/reviews/domain/review.dart';
 import '../l10n/l10n.dart';
 import 'offline_exception.dart';
 
@@ -22,6 +24,20 @@ String friendlyError(AppLocalizations l10n, Object error) {
       ReservationProblem.notFound => l10n.errorReservationNotFound,
       ReservationProblem.tooSoon => l10n.errorReservationTooSoon,
       ReservationProblem.changed => l10n.errorReservationChanged,
+    };
+  }
+  if (error is ReviewException) {
+    return switch (error.problem) {
+      ReviewProblem.notCompleted => l10n.reviewNotCompleted,
+      ReviewProblem.alreadyRated => l10n.alreadyReviewed,
+      ReviewProblem.notYours => l10n.errorForbidden,
+    };
+  }
+  if (error is AdminException) {
+    return switch (error.problem) {
+      AdminProblem.cantSuspendSelf => l10n.cantSuspendSelf,
+      AdminProblem.alreadyRemoved => l10n.donationAlreadyRemoved,
+      AdminProblem.notFound => l10n.errorDonationNotFound,
     };
   }
   if (error is PhotoTooBigException) return l10n.photoTooBig(maxPhotoBytes ~/ (1024 * 1024));
@@ -51,6 +67,7 @@ String friendlyError(AppLocalizations l10n, Object error) {
       'too-many-requests' => l10n.errorTooManyRequests,
       'user-disabled' => l10n.errorAccountDisabled,
       'operation-not-allowed' => l10n.errorMethodDisabled,
+      'requires-recent-login' => l10n.errorRecentLogin,
       // Android sometimes reports a lost connection as "unknown" with a network message.
       _ when _looksOffline(error.message) => l10n.errorNoInternet,
       _ => l10n.errorGeneric,

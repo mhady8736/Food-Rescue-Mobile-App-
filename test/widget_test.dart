@@ -3,9 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/app.dart';
 import 'package:food_rescue/core/firebase/firebase_health.dart';
 import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
+import 'package:food_rescue/features/admin/application/admin_providers.dart';
+import 'package:food_rescue/features/admin/domain/admin_models.dart';
 import 'package:food_rescue/features/auth/application/session.dart';
 import 'package:food_rescue/features/auth/domain/app_user.dart';
 import 'package:food_rescue/features/donations/application/donation_providers.dart';
+import 'package:food_rescue/features/donations/domain/donation.dart';
+import 'package:food_rescue/features/home/application/dashboard_providers.dart';
 import 'package:food_rescue/features/notifications/application/notification_providers.dart';
 import 'package:food_rescue/features/reservations/application/reservation_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +21,7 @@ Future<void> pumpApp(
   Session session = const Session(SessionStage.signedOut),
   Map<String, Object> saved = const {},
   int unread = 0,
+  int completed = 0,
 }) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
@@ -31,6 +36,12 @@ Future<void> pumpApp(
         myReservationsProvider.overrideWith((ref) => Stream.value(const [])),
         notificationsProvider.overrideWith((ref) => Stream.value(const [])),
         unreadCountProvider.overrideWith((ref) => Stream.value(unread)),
+        completedPickupsProvider.overrideWith((ref) async => completed),
+        availableDonationsProvider.overrideWith((ref) async => const []),
+        isAdminProvider.overrideWith((ref) async => true),
+        adminCountersProvider.overrideWith((ref) async => counters),
+        adminUsersProvider.overrideWith((ref) => Stream.value(const [])),
+        adminDonationsProvider.overrideWith((ref) => Stream.value(const [])),
       ],
       child: const FoodRescueApp(),
     ),
@@ -38,9 +49,22 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
-Session readySession(UserRole role) => Session(
+Session readySession(UserRole role, {int ratingTotal = 0, int ratingCount = 0}) => Session(
   SessionStage.ready,
-  user: AppUser(uid: 'u1', name: 'Mona', role: role, status: UserStatus.active),
+  user: AppUser(
+    uid: 'u1',
+    name: 'Mona',
+    role: role,
+    status: UserStatus.active,
+    ratingTotal: ratingTotal,
+    ratingCount: ratingCount,
+  ),
+);
+
+const counters = AdminCounters(
+  users: {UserRole.donor: 3, UserRole.receiver: 5, UserRole.admin: 1},
+  donations: {DonationStatus.available: 4, DonationStatus.removed: 1},
+  reservations: {},
 );
 
 void main() {
@@ -117,6 +141,41 @@ void main() {
       expect(find.text('Hello, Mona'), findsOneWidget);
     });
 
+    testWidgets('a new donor sees the dashboard numbers and a first step', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.donor, ratingTotal: 9, ratingCount: 2), completed: 7);
+
+      expect(find.text('Active donations'), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+      expect(find.text('4.5'), findsOneWidget);
+      expect(find.text('Based on 2 reviews'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Post your first donation'), 200);
+      expect(find.text('Post your first donation'), findsOneWidget);
+      expect(find.text('Add a donation'), findsWidgets);
+    });
+
+    testWidgets('a receiver dashboard shows empty states with a next step', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.receiver));
+
+      expect(find.text('Active reservations'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('No active reservations'), 200);
+      expect(find.text('No active reservations'), findsOneWidget);
+      expect(find.text('Browse food'), findsOneWidget);
+    });
+
+    testWidgets('an admin gets the admin tabs and counters', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.admin));
+
+      expect(find.text('Overview'), findsOneWidget);
+      expect(find.text('Users'), findsWidgets);
+      expect(find.text('Browse'), findsNothing);
+      expect(find.text('9'), findsOneWidget); // all users
+      expect(find.text('5'), findsWidgets); // receivers, and all donations
+
+      await tester.tap(find.byIcon(Icons.group_outlined).last);
+      await tester.pumpAndSettle();
+      expect(find.text('No users found'), findsOneWidget);
+    });
+
     testWidgets('a receiver gets the receiver tabs', (tester) async {
       await pumpApp(tester, session: readySession(UserRole.receiver));
 
@@ -157,6 +216,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your profile'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Edit profile'), 200);
+      expect(find.text('Edit profile'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('عربي'), 200);
       expect(find.text('عربي'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Log out'), 200);
       expect(find.text('Log out'), findsOneWidget);

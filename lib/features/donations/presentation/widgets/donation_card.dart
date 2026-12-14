@@ -4,6 +4,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
+import '../../../profile/presentation/widgets/donor_rating.dart';
 import '../../domain/donation.dart';
 import '../donation_labels.dart';
 
@@ -119,12 +120,7 @@ class DonationCard extends StatelessWidget {
                     ),
                     if (!showStatus) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        donation.donorName,
-                        style: text.bodySmall!.copyWith(color: AppColors.muted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      DonorRatingLine(donorId: donation.donorId, donorName: donation.donorName),
                     ] else ...[
                       const SizedBox(height: 2),
                       Text(

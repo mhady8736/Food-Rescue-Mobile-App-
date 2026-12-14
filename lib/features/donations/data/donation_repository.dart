@@ -41,15 +41,22 @@ class DonationRepository {
   }
 
   /// The donor's own donations, newest first (index: donorId + createdAt desc).
-  Stream<List<Donation>> watchMine(String donorId) => _col
+  Stream<List<Donation>> watchMine(String donorId) =>
+      _col.where('donorId', isEqualTo: donorId).orderBy('createdAt', descending: true).snapshots().map(_parse);
+
+  /// A donor's donations that can be reserved now, soonest to expire first (public profile).
+  /// Index: donorId + status + expiryTime.
+  Stream<List<Donation>> watchAvailableOf(String donorId, DateTime now) => _col
       .where('donorId', isEqualTo: donorId)
-      .orderBy('createdAt', descending: true)
+      .where('status', isEqualTo: DonationStatus.available.name)
+      .where('expiryTime', isGreaterThan: Timestamp.fromDate(now))
+      .orderBy('expiryTime')
+      .limit(50)
       .snapshots()
       .map(_parse);
 
-  Stream<Donation?> watchOne(String id) => _col.doc(id).snapshots().map(
-    (doc) => doc.exists ? Donation.fromMap(doc.id, doc.data()!) : null,
-  );
+  Stream<Donation?> watchOne(String id) =>
+      _col.doc(id).snapshots().map((doc) => doc.exists ? Donation.fromMap(doc.id, doc.data()!) : null);
 
   Future<void> create({
     required String id,
@@ -59,31 +66,37 @@ class DonationRepository {
     String? imagePath,
     String? imageUrl,
   }) {
-    return _col.doc(id).set({
-      'donorId': donorId,
-      'donorName': donorName,
-      ...draft.toEditableFields(),
-      'imagePath': ?imagePath,
-      'imageUrl': ?imageUrl,
-      'status': DonationStatus.available.name,
-      'activeReservationId': null,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }).timeout(writeTimeout);
+    return _col
+        .doc(id)
+        .set({
+          'donorId': donorId,
+          'donorName': donorName,
+          ...draft.toEditableFields(),
+          'imagePath': ?imagePath,
+          'imageUrl': ?imageUrl,
+          'status': DonationStatus.available.name,
+          'activeReservationId': null,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        .timeout(writeTimeout);
   }
 
   /// Saves the form. [photo] decides what happens to the photo fields:
   /// keep them, set new ones, or clear them.
   Future<void> update(String id, DonationDraft draft, PhotoChange photo) {
-    return _col.doc(id).update({
-      ...draft.toEditableFields(),
-      ...switch (photo) {
-        KeepPhoto() => const <String, Object?>{},
-        NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
-        RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
-      },
-      'updatedAt': FieldValue.serverTimestamp(),
-    }).timeout(writeTimeout);
+    return _col
+        .doc(id)
+        .update({
+          ...draft.toEditableFields(),
+          ...switch (photo) {
+            KeepPhoto() => const <String, Object?>{},
+            NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
+            RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        .timeout(writeTimeout);
   }
 
   Future<void> delete(String id) => _col.doc(id).delete().timeout(writeTimeout);

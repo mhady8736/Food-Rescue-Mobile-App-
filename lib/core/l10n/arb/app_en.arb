@@ -114,7 +114,7 @@
   },
   "homeDonorText": "Have surplus food today? Post it, and a receiver nearby can reserve it.",
   "homeReceiverText": "Find food near you and reserve it in one tap.",
-  "homeAdminText": "Admin tools will be added in a later step.",
+  "homeAdminText": "Counts of users, donations and reservations. Manage them from the tabs below.",
   "addDonation": "Add a donation",
   "browseFood": "Browse food",
   "myDonationsTitle": "My donations",
@@ -678,5 +678,239 @@
         "type": "int"
       }
     }
-  }
+  },
+  "starsOutOf5": "{rating} out of 5 stars",
+  "@starsOutOf5": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "starsCount": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@starsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCountShort": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@reviewCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingBasedOn": "{count, plural, =1{Based on 1 review} other{Based on {count} reviews}}",
+  "@ratingBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRatingYet": "No reviews yet",
+  "rateDonorPrompt": "How was your pickup from {name}? Your rating helps other receivers.",
+  "@rateDonorPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rateAction": "Rate the donor",
+  "youRated": "{count, plural, =1{You rated 1 star} other{You rated {count} stars}}",
+  "@youRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "theyRatedYou": "{name} rated you {count, plural, =1{1 star} other{{count} stars}}",
+  "@theyRatedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rateTitle": "Rate {name}",
+  "@rateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rateText": "You can rate each pickup once. Your name and rating are shown on the donor's profile.",
+  "commentOptional": "Comment (optional)",
+  "chooseStars": "Choose 1 to 5 stars.",
+  "sendRating": "Send rating",
+  "ratingSaved": "Thank you! Your rating was saved.",
+  "reviewNotCompleted": "You can rate only after the food is picked up.",
+  "alreadyReviewed": "You already rated this pickup.",
+  "userStatusActive": "Active",
+  "userStatusSuspended": "Suspended",
+  "memberSince": "Member since {date}",
+  "@memberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "publicProfileTitle": "Profile",
+  "profileUnavailable": "This profile isn't available.",
+  "availableNowTitle": "Available now",
+  "noAvailableNow": "Nothing available from this donor right now.",
+  "reviewsTitle": "Reviews",
+  "noReviewsReceived": "No reviews yet.",
+  "reviewFor": "For: {food}",
+  "@reviewFor": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "viewPublicProfile": "View my public profile",
+  "cantBeChanged": "Can't be changed",
+  "profileAddress": "Address",
+  "locationSaved": "Saved on the map",
+  "editProfileTitle": "Edit profile",
+  "profileSaved": "Profile saved.",
+  "addressOptional": "Address (optional)",
+  "myLocationTitle": "My location",
+  "myLocationText": "Optional. Used to show food near you. Only you can see it.",
+  "removeLocation": "Remove location",
+  "changePasswordTitle": "Change password",
+  "setPasswordTitle": "Set a password",
+  "changePasswordText": "Enter your current password, then the new one.",
+  "setPasswordText": "You signed in with Google. Set a password to also log in with your email.",
+  "currentPasswordLabel": "Current password",
+  "newPasswordLabel": "New password",
+  "repeatPasswordLabel": "Repeat the new password",
+  "samePassword": "The new password must be different from the current one.",
+  "passwordsDontMatch": "The passwords don't match.",
+  "currentPasswordWrong": "The current password is wrong.",
+  "errorRecentLogin": "For your safety, log out and log in again, then try again.",
+  "passwordAlreadySet": "This account already has a password.",
+  "passwordChanged": "Password changed.",
+  "passwordSet": "Password set. You can now log in with your email too.",
+  "statActiveDonations": "Active donations",
+  "statCompletedPickups": "Completed pickups",
+  "statWaitingConfirm": "Waiting for your confirmation",
+  "statMyRating": "My rating",
+  "statActiveReservations": "Active reservations",
+  "statNearMe": "Available near me",
+  "statAvailableNow": "Available now",
+  "needsAction": "Needs your action",
+  "actionNeededTitle": "Action needed",
+  "actionNeededText": "Confirm soon: the receiver sees your phone only after you confirm.",
+  "manageReservations": "Manage",
+  "nothingWaitingTitle": "Nothing waiting",
+  "nothingWaitingText": "New reservations for your donations will appear here.",
+  "seeAllWaiting": "{count, plural, other{See all {count} waiting}}",
+  "@seeAllWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstDonationTitle": "Post your first donation",
+  "firstDonationText": "It takes a minute: what, how much, when and where. Receivers nearby can then reserve it.",
+  "myActiveReservationsTitle": "My active reservations",
+  "noActiveReservationsTitle": "No active reservations",
+  "noActiveReservationsText": "Reserve food from the list below or from the Browse page.",
+  "nearestTitle": "Nearest to you",
+  "soonestTitle": "Available now",
+  "seeAll": "See all",
+  "dashboardLocationHint": "Share your location to see the nearest food first.",
+  "navOverview": "Overview",
+  "navUsers": "Users",
+  "navAllDonations": "Donations",
+  "adminClaimMissing": "Your account isn't an admin on the server yet. Run the admin script, then log out and log in again.",
+  "adminUsersTitle": "Users",
+  "adminDonationsTitle": "Donations",
+  "adminUsersSearch": "Search by name, or type an email",
+  "allRoles": "All roles",
+  "allStatuses": "All",
+  "usersShown": "{count, plural, =1{1 user} other{{count} users}}",
+  "@usersShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "donationsShown": "{count, plural, =1{1 donation} other{{count} donations}}",
+  "@donationsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noUsersFound": "No users found",
+  "noDonationsFound": "No donations found",
+  "emailSearchHint": "Email search looks for the exact address.",
+  "findByEmail": "Find by email",
+  "thisIsYou": "You",
+  "suspendAction": "Suspend",
+  "activateAction": "Activate",
+  "suspendTitle": "Suspend {name}?",
+  "@suspendTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateTitle": "Activate {name}?",
+  "@activateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suspendText": "They won't be able to post, reserve or change anything until you activate them again.",
+  "activateText": "They can use the app normally again.",
+  "userSuspended": "{name} was suspended.",
+  "@userSuspended": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userActivated": "{name} was activated.",
+  "@userActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cantSuspendSelf": "You can't suspend your own account.",
+  "removeAction": "Remove",
+  "removeDonationTitle": "Remove this donation?",
+  "removeDonationText": "It will be hidden from everyone, and {name} will be notified.",
+  "@removeDonationText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDonationReserved": "It is reserved: the reservation will be cancelled and the receiver notified.",
+  "donationRemovedToast": "Donation removed. The donor was notified.",
+  "donationAlreadyRemoved": "This donation was already removed."
 }

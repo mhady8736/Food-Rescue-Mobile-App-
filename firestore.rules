@@ -76,27 +76,87 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
 
       allow update: if
-          // 1. The owner may change the name only. role, status and ratings are locked.
-          (isOwner(uid) && onlyChanges(['name']) && validName(incoming().name))
+          // 1. The owner may change the name only (while active). role, status and
+          //    ratings are locked.
+          (isOwner(uid) && isActive() && onlyChanges(['name']) && validName(incoming().name))
           // 2. An admin may change the status of someone else, and nothing more.
-       || (isAdmin() && !isOwner(uid) && onlyChanges(['status'])
-           && incoming().status in ['active', 'suspended']);
-          // 3. ratingUpdate(uid) is added together with reviews (section 11.2).
+          //    (So an admin can never suspend themselves.)
+       || (isAdmin() && isActive() && !isOwner(uid) && onlyChanges(['status'])
+           && incoming().status in ['active', 'suspended'])
+          // 3. A new review adds exactly its stars (section 11.2).
+       || ratingUpdate(uid);
 
       allow delete: if false;
 
       // ---------- users/{uid}/private/profile: private data ----------
+      // (Admins can also find someone by email: see the collection-group rule below.)
 
       match /private/{docId} {
         allow read: if isOwner(uid) || isAdmin();
         allow create, update: if isOwner(uid) && (
-            (docId == 'profile' && validPrivateProfile())
+            // At sign-up the public profile is created in the same batch, so "active" is
+            // checked only for later edits.
+            (docId == 'profile' && validPrivateProfile()
+             && (request.method == 'create' || isActive()))
             // The reserve throttle (11.3): only ever "now". The reservation rule checks
             // that the previous value is at least a minute old.
          || (docId == 'limits' && hasFields(['lastReserveAt'], [])
              && incoming().lastReserveAt == request.time));
         allow delete: if false;
       }
+    }
+
+    // Admins search users by their exact email (collection-group query on `private`).
+    match /{path=**}/private/{docId} {
+      allow read: if isAdmin();
+    }
+
+    // ---------- reviews/{reservationId} (sections 5 and 11.2) ----------
+    // Website rule (lib/reviews.ts): the receiver rates the donor 1-5 stars, once, after a
+    // COMPLETED pickup. One batch: the review, the donor's ratingTotal/ratingCount, the
+    // reservation's `reviewed` flag and the donor's notification. Each rule checks the
+    // others with getAfter, so none of them can happen alone.
+
+    function reviewPath(id) {
+      return /databases/$(database)/documents/reviews/$(id);
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if verified() && isActive() && validReview(reviewId);
+      allow update, delete: if false;    // reviews never change
+    }
+
+    function validReview(rid) {
+      let r = incoming();
+      let res = get(reservationPath(rid)).data;
+      return hasFields(['reservationId', 'donationId', 'reviewerId', 'reviewerName', 'revieweeId',
+                        'donationDescription', 'rating', 'comment', 'createdAt'], [])
+        // a completed pickup, by its receiver, not rated yet
+        && res.status == 'completed' && res.receiverId == request.auth.uid && res.reviewed == false
+        && r.reservationId == rid && r.donationId == res.donationId
+        && r.reviewerId == request.auth.uid && r.revieweeId == res.donorId
+        && r.reviewerName == me().name && r.donationDescription == res.donation.description
+        && r.rating is int && r.rating >= 1 && r.rating <= 5
+        && (r.comment == null || (r.comment is string && r.comment.size() <= 300))
+        && r.createdAt == request.time
+        // the same batch updates the donor's numbers and marks the reservation as rated
+        && getAfter(/databases/$(database)/documents/users/$(res.donorId)).data.get('lastReviewId', null) == rid
+        && getAfter(reservationPath(rid)).data.reviewed == true
+        // ...and tells the donor (the notification rule checks its content)
+        && existsAfter(/databases/$(database)/documents/notifications/$(rid + '_review_received'));
+    }
+
+    // users/{uid} update, branch 3: the numbers go up by exactly one brand-new review.
+    function ratingUpdate(uid) {
+      let rid = incoming().get('lastReviewId', null);
+      let review = getAfter(reviewPath(rid)).data;
+      return signedIn() && rid is string
+        && onlyChanges(['ratingTotal', 'ratingCount', 'lastReviewId'])
+        && !exists(reviewPath(rid))
+        && review.revieweeId == uid && review.reviewerId == request.auth.uid
+        && incoming().ratingCount == resource.data.ratingCount + 1
+        && incoming().ratingTotal == resource.data.ratingTotal + review.rating;
     }
 
     // ---------- donations/{donationId} (sections 3, 11.4 and 11.5) ----------
@@ -146,7 +206,9 @@ service cloud.firestore {
           // 3. A receiver reserves it (11.4), in the same write as the new reservation.
        || reservingDonation(donationId)
           // 4. Its reservation is completed or cancelled in the same write.
-       || followingReservation(donationId);
+       || followingReservation(donationId)
+          // 5. An admin removes an inappropriate donation (website: removeDonation).
+       || adminRemoving(donationId);
 
       // Website rule: never while reserved (or with an active reservation).
       allow delete: if isOwner(resource.data.donorId)
@@ -199,7 +261,9 @@ service cloud.firestore {
       allow update: if signedIn() && isActive() && (
            confirming(reservationId)
         || completing(reservationId)
-        || cancelling(reservationId));
+        || cancelling(reservationId)
+        || reviewing(reservationId)
+        || adminCancelling(reservationId));
 
       allow delete: if false;
 
@@ -307,6 +371,39 @@ service cloud.firestore {
         && dAfter.activeReservationId == null && dAfter.status in ['available', 'expired'];
     }
 
+    // The receiver marks a completed pickup as rated, in the same batch as the new review.
+    function reviewing(rid) {
+      return isOwner(resource.data.receiverId) && verified()
+        && resource.data.status == 'completed' && resource.data.reviewed == false
+        && onlyChanges(['reviewed']) && incoming().reviewed == true
+        && !exists(reviewPath(rid)) && existsAfter(reviewPath(rid));
+    }
+
+    // An admin removes the donation: its active reservation is cancelled with it.
+    function adminCancelling(rid) {
+      let dAfter = getAfter(donationPath(resource.data.donationId)).data;
+      return isAdmin()
+        && resource.data.status in ['pending', 'confirmed'] && incoming().status == 'cancelled'
+        && onlyChanges(['status', 'cancelledBy', 'cancelledAt'])
+        && incoming().cancelledBy == 'admin' && incoming().cancelledAt == request.time
+        && holdsDonation(rid)
+        && dAfter.status == 'removed' && dAfter.activeReservationId == null;
+    }
+
+    // Donation side: "removed" is kept for history (hidden from browsing). Any active
+    // reservation is cancelled by the admin in the same write, and the donor is notified.
+    function adminRemoving(did) {
+      let rid = resource.data.activeReservationId;
+      return isAdmin() && isActive()
+        && resource.data.status != 'removed'
+        && onlyChanges(['status', 'activeReservationId', 'updatedAt'])
+        && incoming().status == 'removed' && incoming().activeReservationId == null
+        && incoming().updatedAt == request.time
+        && (rid == null || (getAfter(reservationPath(rid)).data.status == 'cancelled'
+                            && getAfter(reservationPath(rid)).data.cancelledBy == 'admin'))
+        && existsAfter(/databases/$(database)/documents/notifications/$(did + '_donation_removed'));
+    }
+
     // Your own card: your real name and the phone from your private profile (or null).
     function validContact(rid) {
       let r = getAfter(reservationPath(rid)).data;
@@ -332,7 +429,65 @@ service cloud.firestore {
       allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
       allow update: if signedIn() && resource.data.userId == request.auth.uid
         && onlyChanges(['isRead']) && incoming().isRead == true;
-      allow create: if validReservationNotification(notificationId);
+      allow create: if signedIn() && incoming().type is string && (
+           (incoming().type in ['reservation_created', 'reservation_confirmed',
+                                'reservation_completed', 'reservation_cancelled']
+             && validReservationNotification(notificationId))
+        || (incoming().type == 'review_received' && validReviewNotification(notificationId))
+        || (incoming().type in ['donation_removed', 'reservation_removed']
+             && validAdminNotification(notificationId)));
+    }
+
+    function notificationFields() {
+      return hasFields(['userId', 'fromUserId', 'type', 'params', 'reservationId', 'donationId',
+                        'isRead', 'createdAt'], []);
+    }
+
+    // review_received: the receiver tells the donor, in the review's batch. Id {rid}_review_received.
+    function validReviewNotification(nid) {
+      let n = incoming();
+      let rid = n.reservationId;
+      let r = get(reservationPath(rid)).data;
+      let review = getAfter(reviewPath(rid)).data;
+      return verified() && isActive() && notificationFields()
+        && rid is string && nid == rid + '_review_received'
+        && n.fromUserId == request.auth.uid && review.reviewerId == request.auth.uid
+        && n.userId == review.revieweeId && n.donationId == r.donationId
+        && n.isRead == false && n.createdAt == request.time
+        && n.params == {'name': me().name, 'foodType': r.donation.foodType,
+                        'quantity': r.donation.quantity, 'unit': r.donation.unit,
+                        'rating': review.rating}
+        && !exists(reviewPath(rid));
+    }
+
+    // Admin notices (website: removeDonation). Fixed ids, so each is sent once:
+    //   {donationId}_donation_removed     to the donor
+    //   {reservationId}_reservation_removed  to the receiver whose reservation it cancelled
+    function validAdminNotification(nid) {
+      let n = incoming();
+      return isAdmin() && notificationFields()
+        && n.fromUserId == null && n.isRead == false && n.createdAt == request.time
+        && ((n.type == 'donation_removed' && donationRemovedNotice(nid, n))
+         || (n.type == 'reservation_removed' && reservationRemovedNotice(nid, n)));
+    }
+
+    function donationRemovedNotice(nid, n) {
+      let d = get(donationPath(n.donationId)).data;
+      return n.donationId is string && nid == n.donationId + '_donation_removed'
+        && n.reservationId == null && n.userId == d.donorId
+        && n.params == {'foodType': d.foodType, 'quantity': d.quantity, 'unit': d.unit}
+        && d.status != 'removed' && getAfter(donationPath(n.donationId)).data.status == 'removed';
+    }
+
+    function reservationRemovedNotice(nid, n) {
+      let before = get(reservationPath(n.reservationId)).data;
+      let after = getAfter(reservationPath(n.reservationId)).data;
+      return n.reservationId is string && nid == n.reservationId + '_reservation_removed'
+        && n.userId == before.receiverId && n.donationId == before.donationId
+        && n.params == {'foodType': before.donation.foodType, 'quantity': before.donation.quantity,
+                        'unit': before.donation.unit}
+        && before.status in ['pending', 'confirmed']
+        && after.status == 'cancelled' && after.cancelledBy == 'admin';
     }
 
     function validReservationNotification(nid) {
@@ -340,9 +495,7 @@ service cloud.firestore {
       let rPath = reservationPath(n.reservationId);
       let r = getAfter(rPath).data;
       let iAmDonor = request.auth.uid == r.donorId;
-      return verified() && isActive()
-        && hasFields(['userId', 'fromUserId', 'type', 'params', 'reservationId', 'donationId',
-                      'isRead', 'createdAt'], [])
+      return verified() && isActive() && notificationFields()
         && n.reservationId is string && n.type is string
         && nid == n.reservationId + '_' + n.type
         && n.fromUserId == request.auth.uid

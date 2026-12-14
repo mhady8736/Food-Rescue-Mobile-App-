@@ -9,9 +9,14 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  collectionGroup,
   deleteDoc,
   doc,
+  GeoPoint,
   getDoc,
+  getDocs,
+  query,
+  where,
   serverTimestamp,
   setDoc,
   Timestamp,
@@ -63,6 +68,10 @@ async function seedAlice(over = {}) {
     await setDoc(doc(db, 'users/alice/private/profile'), {
       email: 'alice@example.com',
       updatedAt: Timestamp.now(),
+    });
+    // The admin has an (active) profile too: every write checks the writer is active.
+    await setDoc(doc(db, 'users/admin1'), {
+      ...newUser({ name: 'Admin', role: 'admin' }), createdAt: Timestamp.now(),
     });
   });
 }
@@ -190,6 +199,31 @@ describe('users/{uid}: update', () => {
     await assertFails(updateDoc(doc(bob().firestore(), 'users/alice'), { status: 'suspended' }));
   });
 
+  test('an admin can NOT suspend themselves', async () => {
+    await seedAlice();
+    await assertFails(updateDoc(doc(admin().firestore(), 'users/admin1'), { status: 'suspended' }));
+  });
+
+  test('a suspended admin can no longer suspend anyone', async () => {
+    await seedAlice();
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), 'users/admin1'), { status: 'suspended' }),
+    );
+    await assertFails(updateDoc(doc(admin().firestore(), 'users/alice'), { status: 'suspended' }));
+  });
+
+  test('a suspended user can NOT change their name any more', async () => {
+    await seedAlice({ status: 'suspended' });
+    await assertFails(updateDoc(doc(alice().firestore(), 'users/alice'), { name: 'Alicia' }));
+  });
+
+  test('the owner can NOT give themselves a rating (the review rules: reviews.test.js)', async () => {
+    await seedAlice();
+    await assertFails(
+      updateDoc(doc(alice().firestore(), 'users/alice'), { ratingTotal: 5, ratingCount: 1, lastReviewId: 'x' }),
+    );
+  });
+
   test('nobody can delete a profile', async () => {
     await seedAlice();
     await assertFails(deleteDoc(doc(alice().firestore(), 'users/alice')));
@@ -253,6 +287,55 @@ describe('users/{uid}/private/profile', () => {
     await assertFails(updateDoc(doc(db, 'users/alice/private/profile'), { phone: '0' }));
   });
 
+  test('profile edit: phone, address and location can be changed and removed', async () => {
+    await seedAlice();
+    const db = alice().firestore();
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/private/profile'), {
+      phone: '+20 111 222 3333', address: '5 Tahrir St', location: new GeoPoint(30.04, 31.23),
+      geohash: 'stq4s3x1m', updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/private/profile'), {
+      phone: null, address: null, location: null, geohash: null, updatedAt: serverTimestamp(),
+    }));
+  });
+
+  test('profile edit: the address is at most 300 characters and the location a real point', async () => {
+    await seedAlice();
+    const db = alice().firestore();
+    await assertFails(updateDoc(doc(db, 'users/alice/private/profile'), {
+      address: 'x'.repeat(301), updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(doc(db, 'users/alice/private/profile'), {
+      location: 'Cairo', updatedAt: serverTimestamp(),
+    }));
+  });
+
+  test('profile edit: the email can not be changed and updatedAt must be the server time', async () => {
+    await seedAlice();
+    const db = alice().firestore();
+    await assertFails(updateDoc(doc(db, 'users/alice/private/profile'), {
+      email: 'other@example.com', updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(doc(db, 'users/alice/private/profile'), {
+      phone: '+20 1', updatedAt: Timestamp.fromMillis(0),
+    }));
+  });
+
+  test('a suspended user can NOT edit their private profile', async () => {
+    await seedAlice({ status: 'suspended' });
+    await assertFails(updateDoc(doc(alice().firestore(), 'users/alice/private/profile'), {
+      phone: '+20 1', updatedAt: serverTimestamp(),
+    }));
+  });
+
+  test('admins can find a user by email (collection-group search); others can not', async () => {
+    await seedAlice();
+    const byEmail = (db) =>
+      getDocs(query(collectionGroup(db, 'private'), where('email', '==', 'alice@example.com')));
+    await assertSucceeds(byEmail(admin().firestore()));
+    await assertFails(byEmail(bob().firestore()));
+  });
+
   test('logged-out visitors can NOT read it', async () => {
     await seedAlice();
     await assertFails(getDoc(doc(guest().firestore(), 'users/alice/private/profile')));
@@ -260,10 +343,10 @@ describe('users/{uid}/private/profile', () => {
 });
 
 describe('everything else stays closed', () => {
-  // Donations, reservations and notifications have their own rules and tests now.
-  // Here: strangers can't read or write them, and reviews have no rules yet.
-  test('unknown documents and collections without rules yet (reviews) are deny-all', async () => {
-    for (const col of ['reservations', 'reviews', 'notifications', 'anything']) {
+  // Donations, reservations, reviews and notifications have their own rules and tests.
+  // Here: documents that don't exist can't be read or invented.
+  test('unknown documents and collections are deny-all', async () => {
+    for (const col of ['reservations', 'notifications', 'anything']) {
       await assertFails(getDoc(doc(alice().firestore(), `${col}/x`)));
       await assertFails(setDoc(doc(alice().firestore(), `${col}/x`), { a: 1 }));
     }

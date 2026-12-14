@@ -68,4 +68,19 @@ void main() {
     expect(guard(ready(UserRole.admin), edit), AppRoutes.home);
     expect(guard(const Session(SessionStage.signedOut), details), AppRoutes.welcome);
   });
+
+  test('admin pages are for admins only; profile pages for everyone signed in', () {
+    expect(guard(ready(UserRole.admin), AppRoutes.adminUsers), isNull);
+    expect(guard(ready(UserRole.admin), AppRoutes.adminDonations), isNull);
+    expect(guard(ready(UserRole.donor), AppRoutes.adminUsers), AppRoutes.home);
+    expect(guard(ready(UserRole.receiver), AppRoutes.adminDonations), AppRoutes.home);
+
+    expect(AppRoutes.user('abc'), '/users/abc');
+    for (final role in UserRole.values) {
+      expect(guard(ready(role), AppRoutes.user('abc')), isNull);
+      expect(guard(ready(role), AppRoutes.editProfile), isNull);
+      expect(guard(ready(role), AppRoutes.changePassword), isNull);
+    }
+    expect(guard(const Session(SessionStage.signedOut), AppRoutes.user('abc')), AppRoutes.welcome);
+  });
 }

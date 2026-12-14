@@ -1,0 +1,12 @@
+{
+  "name": "food-rescue-admin-scripts",
+  "private": true,
+  "type": "module",
+  "description": "One-off admin tools that run on a trusted computer (never inside the app).",
+  "scripts": {
+    "set-admin": "node set-admin.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0"
+  }
+}
