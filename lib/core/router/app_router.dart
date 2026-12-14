@@ -19,6 +19,7 @@ import '../../features/donations/presentation/my_donations_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/reservations/presentation/reservation_details_screen.dart';
 import '../../features/reservations/presentation/reservations_screen.dart';
 import '../../features/shell/presentation/main_shell.dart';
 import 'app_routes.dart';
@@ -96,6 +97,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => DonationFormScreen(donationId: state.pathParameters['id']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.reservationDetails,
+        builder: (_, state) => ReservationDetailsScreen(reservationId: state.pathParameters['id']!),
       ),
 
       // The main app: the pages below share the bottom navigation bar.

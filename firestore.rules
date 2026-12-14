@@ -89,7 +89,12 @@ service cloud.firestore {
 
       match /private/{docId} {
         allow read: if isOwner(uid) || isAdmin();
-        allow create, update: if isOwner(uid) && docId == 'profile' && validPrivateProfile();
+        allow create, update: if isOwner(uid) && (
+            (docId == 'profile' && validPrivateProfile())
+            // The reserve throttle (11.3): only ever "now". The reservation rule checks
+            // that the previous value is at least a minute old.
+         || (docId == 'limits' && hasFields(['lastReserveAt'], [])
+             && incoming().lastReserveAt == request.time));
         allow delete: if false;
       }
     }
@@ -118,7 +123,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && validDonationContent(donationId);
 
-      allow update: if isOwner(resource.data.donorId) && verified() && isActive() && (
+      allow update: if (isOwner(resource.data.donorId) && verified() && isActive() && (
           // 1. Edit: only while available and not reserved. Who, status and dates of
           //    creation are locked; the content is checked again like on create.
           (resource.data.status == 'available'
@@ -137,13 +142,231 @@ service cloud.firestore {
             && onlyChanges(['status', 'updatedAt'])
             && incoming().status == 'expired'
             && incoming().updatedAt == request.time)
-          // 3. Reserve / confirm / complete / cancel come with reservations (11.4).
-      );
+      ))
+          // 3. A receiver reserves it (11.4), in the same write as the new reservation.
+       || reservingDonation(donationId)
+          // 4. Its reservation is completed or cancelled in the same write.
+       || followingReservation(donationId);
 
       // Website rule: never while reserved (or with an active reservation).
       allow delete: if isOwner(resource.data.donorId)
         && resource.data.status in ['available', 'expired', 'completed']
         && resource.data.activeReservationId == null;
+    }
+
+    // ---------- reservations/{reservationId} (sections 4 and 11.4) ----------
+    // Same flow as the website (lib/reservations.ts):
+    //   reserve  (receiver)        -> pending, donation available -> reserved
+    //   confirm  (donor)           pending -> confirmed
+    //   complete (donor)           confirmed -> completed, donation -> completed
+    //   cancel   (donor/receiver)  pending/confirmed -> cancelled, donation -> available
+    //                              (or expired if its time has passed)
+    // The reservation and the donation always change in ONE write. Each rule looks at the
+    // other document as it will be after that write (getAfter), so neither can change alone.
+
+    function donationPath(id) {
+      return /databases/$(database)/documents/donations/$(id);
+    }
+
+    function reservationPath(id) {
+      return /databases/$(database)/documents/reservations/$(id);
+    }
+
+    function limitsPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/private/limits;
+    }
+
+    // What a reservation keeps of the donation (section 4): the agreed "what, where, when".
+    function snapshotOf(d) {
+      return {
+        'foodType': d.foodType, 'description': d.description,
+        'quantity': d.quantity, 'unit': d.unit, 'imageUrl': d.get('imageUrl', null),
+        'address': d.address, 'location': d.location,
+        'pickupStart': d.pickupStart, 'pickupEnd': d.pickupEnd, 'expiryTime': d.expiryTime
+      };
+    }
+
+    function isParty(r) {
+      return signedIn() && (request.auth.uid == r.donorId || request.auth.uid == r.receiverId);
+    }
+
+    match /reservations/{reservationId} {
+      // Only the two people involved (and admins).
+      allow read: if isParty(resource.data) || isAdmin();
+
+      allow create: if validNewReservation(reservationId);
+
+      allow update: if signedIn() && isActive() && (
+           confirming(reservationId)
+        || completing(reservationId)
+        || cancelling(reservationId));
+
+      allow delete: if false;
+
+      // Phone sharing (decision 9): each side writes its own card. The other side can read
+      // it only once the donor has confirmed (website rule: canSeePhone).
+      match /contacts/{uid} {
+        allow read: if isOwner(uid) || canSeeContacts(reservationId);
+        allow create, update: if isOwner(uid) && validContact(reservationId);
+        allow delete: if false;
+      }
+    }
+
+    function validNewReservation(rid) {
+      let r = incoming();
+      let d = get(donationPath(r.donationId)).data;
+      let dAfter = getAfter(donationPath(r.donationId)).data;
+      return verified() && isActive() && me().role == 'receiver'
+        && hasFields(['donationId', 'donorId', 'receiverId', 'donorName', 'receiverName', 'donation',
+                      'status', 'cancelledBy', 'reservedAt', 'confirmedAt', 'completedAt',
+                      'cancelledAt', 'reviewed'], [])
+        && r.receiverId == request.auth.uid && r.receiverName == me().name
+        && r.donorId == d.donorId && r.donorName == d.donorName
+        && r.donation == snapshotOf(d)
+        && r.status == 'pending' && r.reviewed == false && r.reservedAt == request.time
+        && r.cancelledBy == null && r.confirmedAt == null
+        && r.completedAt == null && r.cancelledAt == null
+        // The donation is still free and not expired, by the server clock...
+        && d.status == 'available' && d.activeReservationId == null
+        && d.expiryTime > request.time
+        // ...its donor is not suspended (website: donor.status == active)...
+        && get(/databases/$(database)/documents/users/$(d.donorId)).data.status == 'active'
+        // ...and it becomes reserved by THIS reservation in the same write.
+        && dAfter.status == 'reserved' && dAfter.activeReservationId == rid
+        && throttleOk();
+    }
+
+    // At most one reservation a minute per receiver (decision 11).
+    function throttleOk() {
+      return (!exists(limitsPath())
+              || get(limitsPath()).data.lastReserveAt <= request.time - duration.value(60, 's'))
+        && getAfter(limitsPath()).data.lastReserveAt == request.time;
+    }
+
+    // Donation side of "reserve" (11.4).
+    function reservingDonation(did) {
+      let rid = incoming().activeReservationId;
+      let rAfter = getAfter(reservationPath(rid)).data;
+      return signedIn() && rid is string
+        && resource.data.status == 'available' && resource.data.activeReservationId == null
+        && resource.data.expiryTime > request.time
+        && onlyChanges(['status', 'activeReservationId', 'updatedAt'])
+        && incoming().status == 'reserved' && incoming().updatedAt == request.time
+        && !exists(reservationPath(rid))
+        && rAfter.donationId == did && rAfter.receiverId == request.auth.uid
+        && rAfter.status == 'pending';
+    }
+
+    // Donation side of "complete" and "cancel": it follows its own active reservation.
+    function followingReservation(did) {
+      let rid = resource.data.activeReservationId;
+      let before = get(reservationPath(rid)).data;
+      let after = getAfter(reservationPath(rid)).data;
+      return rid != null && resource.data.status == 'reserved'
+        && isParty(before) && isActive() && before.donationId == did
+        && onlyChanges(['status', 'activeReservationId', 'updatedAt'])
+        && incoming().activeReservationId == null && incoming().updatedAt == request.time
+        && ((before.status == 'confirmed' && after.status == 'completed'
+              && incoming().status == 'completed')
+          || (before.status in ['pending', 'confirmed'] && after.status == 'cancelled'
+              && incoming().status == (resource.data.expiryTime > request.time ? 'available' : 'expired')));
+    }
+
+    // The donation still points at this reservation (an old one can't touch it).
+    function holdsDonation(rid) {
+      return get(donationPath(resource.data.donationId)).data.activeReservationId == rid;
+    }
+
+    // pending -> confirmed, by the donor. Nothing else changes.
+    function confirming(rid) {
+      return isOwner(resource.data.donorId) && verified()
+        && resource.data.status == 'pending' && incoming().status == 'confirmed'
+        && onlyChanges(['status', 'confirmedAt']) && incoming().confirmedAt == request.time
+        && holdsDonation(rid);
+    }
+
+    // confirmed -> completed, by the donor, and the donation becomes completed too.
+    function completing(rid) {
+      let dAfter = getAfter(donationPath(resource.data.donationId)).data;
+      return isOwner(resource.data.donorId)
+        && resource.data.status == 'confirmed' && incoming().status == 'completed'
+        && onlyChanges(['status', 'completedAt']) && incoming().completedAt == request.time
+        && holdsDonation(rid)
+        && dAfter.status == 'completed' && dAfter.activeReservationId == null;
+    }
+
+    // pending/confirmed -> cancelled, by either side, and the donation is freed.
+    function cancelling(rid) {
+      let dAfter = getAfter(donationPath(resource.data.donationId)).data;
+      let side = request.auth.uid == resource.data.donorId ? 'donor' : 'receiver';
+      return isParty(resource.data)
+        && resource.data.status in ['pending', 'confirmed'] && incoming().status == 'cancelled'
+        && onlyChanges(['status', 'cancelledBy', 'cancelledAt'])
+        && incoming().cancelledBy == side && incoming().cancelledAt == request.time
+        && holdsDonation(rid)
+        && dAfter.activeReservationId == null && dAfter.status in ['available', 'expired'];
+    }
+
+    // Your own card: your real name and the phone from your private profile (or null).
+    function validContact(rid) {
+      let r = getAfter(reservationPath(rid)).data;
+      let privatePath = /databases/$(database)/documents/users/$(request.auth.uid)/private/profile;
+      return isParty(r) && r.status in ['pending', 'confirmed']
+        && hasFields(['name', 'phone'], [])
+        && incoming().name == me().name
+        && incoming().phone == get(privatePath).data.get('phone', null);
+    }
+
+    function canSeeContacts(rid) {
+      let r = get(reservationPath(rid)).data;
+      return isParty(r) && r.status in ['confirmed', 'completed'];
+    }
+
+    // ---------- notifications/{notificationId} (sections 6 and 11.3) ----------
+    // In-app only for now (decision 3). The person who acts writes the notification for the
+    // OTHER side of the reservation, in the same write as the action. The id is
+    // {reservationId}_{type}, so each event can notify only once. "New food near you"
+    // (donation_nearby) is refused: it needs Cloud Functions (section 9).
+
+    match /notifications/{notificationId} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && onlyChanges(['isRead']) && incoming().isRead == true;
+      allow create: if validReservationNotification(notificationId);
+    }
+
+    function validReservationNotification(nid) {
+      let n = incoming();
+      let rPath = reservationPath(n.reservationId);
+      let r = getAfter(rPath).data;
+      let iAmDonor = request.auth.uid == r.donorId;
+      return verified() && isActive()
+        && hasFields(['userId', 'fromUserId', 'type', 'params', 'reservationId', 'donationId',
+                      'isRead', 'createdAt'], [])
+        && n.reservationId is string && n.type is string
+        && nid == n.reservationId + '_' + n.type
+        && n.fromUserId == request.auth.uid
+        && isParty(r)
+        && n.userId == (iAmDonor ? r.receiverId : r.donorId)
+        && n.donationId == r.donationId
+        && n.isRead == false && n.createdAt == request.time
+        // The values for the text come from the real documents: nobody can inject text.
+        && n.params == {'name': me().name, 'foodType': r.donation.foodType,
+                        'quantity': r.donation.quantity, 'unit': r.donation.unit}
+        && reservationEvent(n.type, rPath, r, iAmDonor);
+    }
+
+    // The event really happens in this same write (11.3).
+    function reservationEvent(type, rPath, r, iAmDonor) {
+      return (type == 'reservation_created' && !iAmDonor
+              && !exists(rPath) && r.status == 'pending')
+        || (type == 'reservation_confirmed' && iAmDonor
+              && get(rPath).data.status == 'pending' && r.status == 'confirmed')
+        || (type == 'reservation_completed' && iAmDonor
+              && get(rPath).data.status == 'confirmed' && r.status == 'completed')
+        || (type == 'reservation_cancelled'
+              && get(rPath).data.status in ['pending', 'confirmed'] && r.status == 'cancelled'
+              && r.cancelledBy == (iAmDonor ? 'donor' : 'receiver'));
     }
 
     // The fields a donor types, checked on create and on every edit.

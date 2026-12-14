@@ -62,8 +62,7 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,17 +81,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('en'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('en')];
 
   /// App name (website: common.brand).
   ///
@@ -1553,12 +1547,6 @@ abstract class AppLocalizations {
   /// **'Reserve now'**
   String get reserveNow;
 
-  /// No description provided for @reserveComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Reserving opens in the next update.'**
-  String get reserveComingSoon;
-
   /// No description provided for @postedLabel.
   ///
   /// In en, this message translates to:
@@ -1672,10 +1660,489 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get openSettings;
+
+  /// No description provided for @reserveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The donor will confirm, then you\'ll see their phone number.'**
+  String get reserveHint;
+
+  /// No description provided for @reservedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved! The donor will confirm, then you\'ll see their phone number.'**
+  String get reservedToast;
+
+  /// No description provided for @yourReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation'**
+  String get yourReservation;
+
+  /// No description provided for @pendingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the donor to confirm. You\'ll get a notification.'**
+  String get pendingText;
+
+  /// No description provided for @confirmedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed! The donor\'s phone is on your Reservations page.'**
+  String get confirmedText;
+
+  /// No description provided for @completedText.
+  ///
+  /// In en, this message translates to:
+  /// **'You picked this up. Thank you for rescuing food!'**
+  String get completedText;
+
+  /// No description provided for @cancelledText.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation was cancelled.'**
+  String get cancelledText;
+
+  /// No description provided for @goToReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Reservations'**
+  String get goToReservations;
+
+  /// No description provided for @notReservable.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation is {status} and can\'t be reserved.'**
+  String notReservable(String status);
+
+  /// No description provided for @reservedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved by {name}'**
+  String reservedBy(String name);
+
+  /// No description provided for @manageInReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage in Reservations'**
+  String get manageInReservations;
+
+  /// No description provided for @verifyToReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to reserve food.'**
+  String get verifyToReserve;
+
+  /// No description provided for @tabActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tabActive;
+
+  /// No description provided for @tabPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get tabPast;
+
+  /// No description provided for @reservationsReceiverIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Food you reserved. The donor\'s phone appears once they confirm.'**
+  String get reservationsReceiverIntro;
+
+  /// No description provided for @reservationsDonorIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'People who reserved your donations. Confirm them, then mark them as picked up.'**
+  String get reservationsDonorIntro;
+
+  /// No description provided for @emptyActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active reservations'**
+  String get emptyActiveTitle;
+
+  /// No description provided for @emptyActiveReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Find food near you on the Browse page.'**
+  String get emptyActiveReceiver;
+
+  /// No description provided for @emptyActiveDonor.
+  ///
+  /// In en, this message translates to:
+  /// **'When a receiver reserves one of your donations, it shows up here.'**
+  String get emptyActiveDonor;
+
+  /// No description provided for @emptyPastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No past reservations yet'**
+  String get emptyPastTitle;
+
+  /// No description provided for @emptyPastText.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked-up and cancelled reservations appear here.'**
+  String get emptyPastText;
+
+  /// No description provided for @reservationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation'**
+  String get reservationTitle;
+
+  /// No description provided for @reservationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation doesn\'t exist, or it isn\'t yours.'**
+  String get reservationNotFound;
+
+  /// No description provided for @reservationStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get reservationStatusPending;
+
+  /// No description provided for @reservationStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get reservationStatusConfirmed;
+
+  /// No description provided for @reservationStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get reservationStatusCompleted;
+
+  /// No description provided for @reservationStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get reservationStatusCancelled;
+
+  /// No description provided for @stepReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get stepReserved;
+
+  /// No description provided for @stepConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get stepConfirmed;
+
+  /// No description provided for @stepPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get stepPickedUp;
+
+  /// No description provided for @stepCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get stepCancelled;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup progress'**
+  String get progressTitle;
+
+  /// No description provided for @cancelledByDonor.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by the donor'**
+  String get cancelledByDonor;
+
+  /// No description provided for @cancelledByReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by the receiver'**
+  String get cancelledByReceiver;
+
+  /// No description provided for @cancelledByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled it'**
+  String get cancelledByYou;
+
+  /// No description provided for @cancelledByAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by the admins'**
+  String get cancelledByAdmin;
+
+  /// No description provided for @reservedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved {date}'**
+  String reservedOn(String date);
+
+  /// No description provided for @pickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupLabel;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneAfterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone shown after confirmation'**
+  String get phoneAfterConfirm;
+
+  /// No description provided for @noPhoneOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone on file'**
+  String get noPhoneOnFile;
+
+  /// No description provided for @callPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String callPerson(String name);
+
+  /// No description provided for @callFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app.'**
+  String get callFailed;
+
+  /// No description provided for @actionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get actionConfirm;
+
+  /// No description provided for @actionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as picked up'**
+  String get actionComplete;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reservation'**
+  String get actionCancel;
+
+  /// No description provided for @cancelReservationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this reservation?'**
+  String get cancelReservationTitle;
+
+  /// No description provided for @cancelReservationText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be told. The food becomes available to others again.'**
+  String cancelReservationText(String name);
+
+  /// No description provided for @completeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as picked up?'**
+  String get completeTitle;
+
+  /// No description provided for @completeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Do this only once {name} has picked up the food.'**
+  String completeText(String name);
+
+  /// No description provided for @keepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepIt;
+
+  /// No description provided for @yesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel'**
+  String get yesCancel;
+
+  /// No description provided for @yesPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, picked up'**
+  String get yesPickedUp;
+
+  /// No description provided for @confirmedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed. You can now see each other\'s phone numbers.'**
+  String get confirmedToast;
+
+  /// No description provided for @completedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as picked up. Thank you for rescuing food!'**
+  String get completedToast;
+
+  /// No description provided for @cancelledToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation cancelled.'**
+  String get cancelledToast;
+
+  /// No description provided for @errorReservationTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, someone else reserved this food first.'**
+  String get errorReservationTaken;
+
+  /// No description provided for @errorDonationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation has expired.'**
+  String get errorDonationExpired;
+
+  /// No description provided for @errorReservationTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before reserving again.'**
+  String get errorReservationTooSoon;
+
+  /// No description provided for @errorReservationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation was just changed. Check it and try again.'**
+  String get errorReservationChanged;
+
+  /// No description provided for @errorReservationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation no longer exists.'**
+  String get errorReservationNotFound;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll let you know when something happens with your reservations.'**
+  String get notificationsEmptyText;
+
+  /// No description provided for @unreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread} other{{count} unread}}'**
+  String unreadCount(int count);
+
+  /// No description provided for @allCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get allCaughtUp;
+
+  /// No description provided for @unreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unreadLabel;
+
+  /// No description provided for @unreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread notification} other{{count} unread notifications}}'**
+  String unreadBadge(int count);
+
+  /// No description provided for @quantityOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} of {food}'**
+  String quantityOf(String quantity, String food);
+
+  /// No description provided for @notifReservationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reserved your {what}. Please confirm it.'**
+  String notifReservationCreated(String name, String what);
+
+  /// No description provided for @notifReservationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} confirmed your reservation for {what}. You can now see their phone number.'**
+  String notifReservationConfirmed(String name, String what);
+
+  /// No description provided for @notifReservationCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} marked {what} as picked up. Thank you for rescuing food!'**
+  String notifReservationCompleted(String name, String what);
+
+  /// No description provided for @notifReservationCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cancelled the reservation for {what}.'**
+  String notifReservationCancelled(String name, String what);
+
+  /// No description provided for @notifReviewReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rated you {rating} ★ for {what}.'**
+  String notifReviewReceived(String name, String rating, String what);
+
+  /// No description provided for @notifDonationRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin removed your donation: {what}.'**
+  String notifDonationRemoved(String what);
+
+  /// No description provided for @notifReservationRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin removed {what}, so your reservation was cancelled.'**
+  String notifReservationRemoved(String what);
+
+  /// No description provided for @notifDonationNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'New near you ({km} km): {what} from {name}.'**
+  String notifDonationNearby(String km, String what, String name);
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min ago} other{{count} min ago}}'**
+  String minutesAgo(int count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hr ago} other{{count} hrs ago}}'**
+  String hoursAgo(int count);
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1684,8 +2151,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

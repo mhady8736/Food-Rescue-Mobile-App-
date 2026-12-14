@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/offline_exception.dart';
 import '../../../core/firebase/firebase_providers.dart';
 import '../domain/app_user.dart';
 
@@ -16,18 +18,23 @@ class UserRepository {
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) => _db.collection('users').doc(uid);
 
-  DocumentReference<Map<String, dynamic>> _privateDoc(String uid) =>
-      _userDoc(uid).collection('private').doc('profile');
+  DocumentReference<Map<String, dynamic>> _privateDoc(String uid) => _userDoc(uid).collection('private').doc('profile');
 
   /// The public profile, live. `null` while it doesn't exist yet (a new Google account,
   /// or a sign-up that was interrupted before the profile was saved).
-  Stream<AppUser?> watchUser(String uid) => _userDoc(uid).snapshots().map(
-    (snap) => snap.exists ? AppUser.fromMap(uid, snap.data()!) : null,
-  );
+  ///
+  /// Without internet Firestore answers from the cache, which says "missing" even for a
+  /// profile that exists. That answer becomes an [OfflineException] (so the app shows
+  /// "no connection, try again") instead of `null` (which would ask for the profile again).
+  /// The stream keeps listening: when the server answers, the real profile arrives.
+  Stream<AppUser?> watchUser(String uid) => _userDoc(uid)
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (snap) => userFromSnapshot(uid, exists: snap.exists, fromCache: snap.metadata.isFromCache, data: snap.data()),
+      );
 
-  Stream<PrivateProfile?> watchPrivateProfile(String uid) => _privateDoc(uid).snapshots().map(
-    (snap) => snap.exists ? PrivateProfile.fromMap(snap.data()!) : null,
-  );
+  Stream<PrivateProfile?> watchPrivateProfile(String uid) =>
+      _privateDoc(uid).snapshots().map((snap) => snap.exists ? PrivateProfile.fromMap(snap.data()!) : null);
 
   /// Creates both documents in one batch, exactly in the shape `firestore.rules` accepts.
   /// [email] must be the Auth account's email (the rules compare them).
@@ -61,6 +68,13 @@ class UserRepository {
   }
 }
 
-final userRepositoryProvider = Provider<UserRepository>(
-  (ref) => UserRepository(ref.watch(firestoreProvider)),
-);
+/// Turns one snapshot of `users/{uid}` into a profile, `null` (really missing), or an
+/// [OfflineException] (missing, but only according to the cache).
+@visibleForTesting
+AppUser? userFromSnapshot(String uid, {required bool exists, required bool fromCache, Map<String, dynamic>? data}) {
+  if (exists && data != null) return AppUser.fromMap(uid, data);
+  if (fromCache) throw const OfflineException();
+  return null;
+}
+
+final userRepositoryProvider = Provider<UserRepository>((ref) => UserRepository(ref.watch(firestoreProvider)));

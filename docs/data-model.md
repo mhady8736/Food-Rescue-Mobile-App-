@@ -97,12 +97,14 @@ Only the owner (and admins) can read or write it.
 | `receiverId` | string | |
 | `donorName` | string | **Denormalized.** |
 | `receiverName` | string | **Denormalized.** |
-| `donation` | map | **Snapshot** of the donation when it was reserved: `foodType`, `description`, `quantity`, `unit`, `imageUrl`, `address`, `location`, `pickupStart`, `pickupEnd`. |
+| `donation` | map | **Snapshot** of the donation when it was reserved: exactly `foodType`, `description`, `quantity`, `unit`, `imageUrl` (`null` if no photo), `address`, `location`, `pickupStart`, `pickupEnd`, `expiryTime`. *(Step 6: `expiryTime` added, so a cancel can tell whether the food goes back to `available` or `expired`.)* |
 | `status` | string | `pending` → `confirmed` → `completed`, or `cancelled` (from pending or confirmed). |
 | `cancelledBy` | string? | `donor` \| `receiver` \| `admin`. |
 | `reservedAt` | timestamp | |
 | `confirmedAt`, `completedAt`, `cancelledAt` | timestamp? | |
 | `reviewed` | bool | `true` once the receiver has rated it. Hides the "Rate donor" button without reading `reviews`. |
+
+*(Step 6)* The reservation is created with **all 13 fields present**: `cancelledBy`, `confirmedAt`, `completedAt` and `cancelledAt` start as `null`. The rules then only ever *change* fields, which keeps every transition check a simple `onlyChanges([...])`.
 
 **Why the `donation` snapshot?** The "My reservations" list shows what, where and when for every item. The snapshot saves one read per row. It is also the correct history: it shows what was agreed, even if the donor edits the donation later. Donations can't be edited while reserved anyway (website rule).
 
@@ -117,7 +119,7 @@ Only the owner (and admins) can read or write it.
 | Field | Type | Notes |
 |---|---|---|
 | `name` | string | |
-| `phone` | string | |
+| `phone` | string? | Must equal the writer's own `private/profile.phone` (or `null` if they have none). The rules check this, so nobody can show a fake number. |
 
 Each side writes **their own** card: the receiver when reserving, the donor when confirming. The other side can read it only while the reservation is `confirmed` or `completed`. This matches the website's rule: phone numbers are shared only once the donor has confirmed. Keeping phones out of the reservation document is what makes this possible.
 
@@ -152,7 +154,7 @@ The document id is **`{reservationId}_{type}`** (e.g. `abc123_reservation_confir
 | `userId` | string | Who receives it. |
 | `fromUserId` | string? | Who caused it. The rules check that this person is part of the related reservation. `null` for admin messages. |
 | `type` | string | Same as the website: `reservation_created`, `reservation_confirmed`, `reservation_completed`, `reservation_cancelled`, `review_received`, `donation_removed`, `reservation_removed`, `donation_nearby` (later, see section 9). |
-| `params` | map | Values for the message, e.g. `{name, what, rating, km}`. **The text is built on the phone** from the ARB files, so each person reads it in their own language (same idea as the website's `params`). |
+| `params` | map | Values for the message. *(Step 6)* Reservation notifications use `{name, foodType, quantity, unit}`, like the website (not one ready-made `what` string), so each language builds "6 bags of bakery & bread" in its own grammar. Later: `rating`, `km`. **The text is built on the phone** from the ARB files, so each person reads it in their own language (same idea as the website's `params`). |
 | `reservationId` | string? | What to open when tapped. |
 | `donationId` | string? | |
 | `isRead` | bool | |
@@ -194,11 +196,11 @@ Single-field indexes are automatic. These **composite** indexes go into `firesto
 | 1 | donations | `status` ↑, `expiryTime` ↑ | Browse / near you |
 | 2 | donations | `status` ↑, `foodType` ↑, `expiryTime` ↑ | Not needed for now: Browse filters the food type on the phone (Step 5). Add it if we move that filter into the query. |
 | 3 | donations | `donorId` ↑, `createdAt` ↓ | Donor's "My donations" |
-| 4 | reservations | `receiverId` ↑, `status` ↑, `reservedAt` ↓ | Receiver's active/past tabs (`status in [...]`) |
-| 5 | reservations | `donorId` ↑, `status` ↑, `reservedAt` ↓ | Donor's reservations tabs |
+| 4 | reservations | `receiverId` ↑, `reservedAt` ↓ | Receiver's Reservations tab. *(Step 6: no `status` in the index. One query loads the newest 200, and the phone splits them into Active and Past.)* |
+| 5 | reservations | `donorId` ↑, `reservedAt` ↓ | Donor's Reservations tab (same idea) |
 | 6 | reviews | `revieweeId` ↑, `createdAt` ↓ | Reviews on a profile |
 | 7 | notifications | `userId` ↑, `createdAt` ↓ | Notification list |
-| 8 | notifications | `userId` ↑, `isRead` ↑, `createdAt` ↓ | Unread filter and badge count |
+| 8 | notifications | — | *(Step 6: not needed.)* The badge is a live query `userId == me && isRead == false` with no `orderBy`, which the automatic single-field indexes already serve. |
 
 The impact and stats numbers use Firestore **count queries** (`count()`). One count query costs about 1 read for every 1000 documents counted.
 
@@ -398,7 +400,7 @@ The alternative, a Cloud Function that recalculates the average, has simpler rul
 Every non-admin notification must also pass these checks:
 - `fromUserId == request.auth.uid`, and `userId` is the **other** party of that reservation (never yourself, never a stranger).
 - `isRead == false`, `createdAt == request.time`, and the document has only the known fields.
-- The `params` must match the real documents: `name == me().name`, `what == reservation.donation.description`, `rating == review.rating`. The message text itself is built on the phone from `type`, so nobody can inject text.
+- The `params` must match the real documents: for reservations exactly `{name: me().name, foodType, quantity, unit}` from the reservation's `donation` snapshot; later `rating == review.rating`. The message text itself is built on the phone from `type`, so nobody can inject text.
 - The sender must be `verified()` and `isActive()`.
 
 The recipient can `read`, `delete`, and `update` only `isRead` (to `true`). Nobody else can read, edit or delete a notification.
@@ -408,7 +410,7 @@ Why this stops spam and fake notifications:
 - You can't send the same notification twice. The id is fixed per event, and the event (such as `pending` → `confirmed`) can't happen twice.
 - **What's left:** a real user who really reserves and cancels over and over creates real notifications. Ways to limit this:
   - the admin suspends the account, and `isActive()` blocks it immediately;
-  - optionally, a throttle in the rules: the reserve transaction updates `users/{uid}/private/limits.lastReserveAt`, and the rule requires at least 1 minute since the last reserve;
+  - a throttle in the rules *(built in Step 6)*: the reserve transaction writes `users/{uid}/private/limits` = `{lastReserveAt: request.time}`, and a new reservation is refused unless that document is missing or `lastReserveAt <= request.time - 60s`. Only the owner can write it, only with the server time, and nobody can delete it;
   - App Check before launch, so only our real app can call Firestore;
   - later, Cloud Functions.
 
@@ -439,6 +441,9 @@ The receiver's app runs **one transaction**:
 3. Update the donation: `status: 'reserved'`, `activeReservationId: rid`, `updatedAt: serverTimestamp`.
 4. Write `reservations/{rid}/contacts/{myUid}` (name and phone).
 5. Create `notifications/{rid}_reservation_created` for the donor.
+6. *(Step 6)* Write `users/{myUid}/private/limits` with `lastReserveAt: serverTimestamp` (the 1-minute throttle, section 11.3).
+
+The transaction first reads the donation, the limits document and the private profile (for the phone), so the app can show a clear message ("someone else reserved it first", "expired", "wait a minute") before the rules refuse. If the rules still refuse (a race), the app reads the donation again and shows "someone else reserved it first" if it is no longer available.
 
 ```
 // reservations/{rid} create

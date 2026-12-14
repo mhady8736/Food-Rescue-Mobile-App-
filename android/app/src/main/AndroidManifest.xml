@@ -58,5 +58,11 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE"/>
         </intent>
+        <!-- The "Call" button opens the dialer with the number (no CALL_PHONE permission:
+             the person presses Call themselves). -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
     </queries>
 </manifest>

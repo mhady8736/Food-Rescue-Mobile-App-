@@ -38,9 +38,7 @@ class Session {
 }
 
 /// The Firebase Auth account (null = logged out).
-final authUserProvider = StreamProvider<User?>(
-  (ref) => ref.watch(authRepositoryProvider).userChanges(),
-);
+final authUserProvider = StreamProvider<User?>((ref) => ref.watch(authRepositoryProvider).userChanges());
 
 /// The public profile of one user, live.
 final userDocProvider = StreamProvider.family<AppUser?, String>(
@@ -71,6 +69,12 @@ final sessionProvider = Provider<Session>((ref) {
       final current = ref.read(authRepositoryProvider).currentUser ?? authUser;
 
       final doc = ref.watch(userDocProvider(authUser.uid));
+      // Riverpod retries a failed provider by itself (up to 10 times, ~40 s) and reports
+      // "loading" meanwhile. Show the error at once instead (the splash says "no
+      // connection, try again"); the retries go on, so it recovers by itself.
+      if (doc.hasError && !doc.hasValue) {
+        return Session(SessionStage.error, authUser: current, error: doc.error);
+      }
       return doc.when(
         loading: () => Session(SessionStage.loading, authUser: current),
         error: (e, _) => Session(SessionStage.error, authUser: current, error: e),

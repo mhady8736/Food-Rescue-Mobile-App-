@@ -22,12 +22,16 @@ abstract final class AppRoutes {
   static const addDonation = '/donations/new';
   static const donationDetails = '/donations/:id';
   static const donationEdit = '/donations/:id/edit';
+  static const reservationDetails = '/reservations/:id';
 
   /// Address of one donation, e.g. /donations/abc123.
   static String donation(String id) => '/donations/$id';
 
   /// Address of its edit page, e.g. /donations/abc123/edit.
   static String editDonation(String id) => '/donations/$id/edit';
+
+  /// Address of one reservation, e.g. /reservations/abc123.
+  static String reservation(String id) => '/reservations/$id';
 
   /// True for /donations/{id}/edit (donors only).
   static bool isEditDonation(String location) => RegExp(r'^/donations/[^/]+/edit$').hasMatch(location);

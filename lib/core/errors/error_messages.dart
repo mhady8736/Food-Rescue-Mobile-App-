@@ -5,12 +5,25 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../features/donations/data/photo_processing.dart';
+import '../../features/reservations/domain/reservation.dart';
 import '../l10n/l10n.dart';
+import 'offline_exception.dart';
 
 /// Turns any error into one short, friendly, translated sentence for the user.
 /// The technical details only go to the debug log.
 String friendlyError(AppLocalizations l10n, Object error) {
-  if (error is TimeoutException || error is SocketException) return l10n.errorNoInternet;
+  if (error is TimeoutException || error is SocketException || error is OfflineException) {
+    return l10n.errorNoInternet;
+  }
+  if (error is ReservationException) {
+    return switch (error.problem) {
+      ReservationProblem.taken => l10n.errorReservationTaken,
+      ReservationProblem.expired => l10n.errorDonationExpired,
+      ReservationProblem.notFound => l10n.errorReservationNotFound,
+      ReservationProblem.tooSoon => l10n.errorReservationTooSoon,
+      ReservationProblem.changed => l10n.errorReservationChanged,
+    };
+  }
   if (error is PhotoTooBigException) return l10n.photoTooBig(maxPhotoBytes ~/ (1024 * 1024));
   if (error is PhotoUnreadableException) return l10n.photoUnreadable;
 
@@ -66,3 +79,7 @@ final _offlineHints = RegExp(
 );
 
 bool _looksOffline(String? message) => message != null && _offlineHints.hasMatch(message);
+
+/// True when Firestore or Storage refused the request because of the security rules.
+bool isPermissionDenied(Object error) =>
+    error is FirebaseException && (error.code == 'permission-denied' || error.code == 'unauthorized');

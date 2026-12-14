@@ -13,8 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Food Rescue';
 
   @override
-  String get appTagline =>
-      'Connecting surplus food with people who need it, so less food goes to waste.';
+  String get appTagline => 'Connecting surplus food with people who need it, so less food goes to waste.';
 
   @override
   String get languageLabel => 'Language';
@@ -64,26 +63,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get step1Title => 'Post surplus food';
 
   @override
-  String get step1Text =>
-      'A donor adds what they have, how much, and when it can be picked up.';
+  String get step1Text => 'A donor adds what they have, how much, and when it can be picked up.';
 
   @override
   String get step2Title => 'Reserve it nearby';
 
   @override
-  String get step2Text =>
-      'Receivers see the food closest to them and reserve it in one tap.';
+  String get step2Text => 'Receivers see the food closest to them and reserve it in one tap.';
 
   @override
   String get step3Title => 'Pick it up';
 
   @override
-  String get step3Text =>
-      'The donor confirms, you both see each other\'s phone number, and the food gets picked up.';
+  String get step3Text => 'The donor confirms, you both see each other\'s phone number, and the food gets picked up.';
 
   @override
-  String get splashError =>
-      'We couldn\'t connect. Check your internet connection and try again.';
+  String get splashError => 'We couldn\'t connect. Check your internet connection and try again.';
 
   @override
   String get emailLabel => 'Email';
@@ -187,19 +182,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get verifySent =>
-      'A new link is on its way. Check your inbox (and spam folder).';
+  String get verifySent => 'A new link is on its way. Check your inbox (and spam folder).';
 
   @override
-  String get verifyNotYet =>
-      'Your email isn\'t confirmed yet. Open the link in the email, then try again.';
+  String get verifyNotYet => 'Your email isn\'t confirmed yet. Open the link in the email, then try again.';
 
   @override
   String get forgotTitle => 'Reset your password';
 
   @override
-  String get forgotSubtitle =>
-      'Enter your account email. We\'ll send you a link to choose a new password.';
+  String get forgotSubtitle => 'Enter your account email. We\'ll send you a link to choose a new password.';
 
   @override
   String get forgotSubmit => 'Send link';
@@ -243,12 +235,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeDonorText =>
-      'Have surplus food today? Post it, and a receiver nearby can reserve it.';
+  String get homeDonorText => 'Have surplus food today? Post it, and a receiver nearby can reserve it.';
 
   @override
-  String get homeReceiverText =>
-      'Find food near you and reserve it in one tap.';
+  String get homeReceiverText => 'Find food near you and reserve it in one tap.';
 
   @override
   String get homeAdminText => 'Admin tools will be added in a later step.';
@@ -275,8 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoonTitle => 'Coming in the next step';
 
   @override
-  String get comingSoonText =>
-      'We\'re building this page. It will be ready in one of the next steps.';
+  String get comingSoonText => 'We\'re building this page. It will be ready in one of the next steps.';
 
   @override
   String get profileName => 'Name';
@@ -312,20 +301,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidCredentials => 'Invalid email or password.';
 
   @override
-  String get errorEmailTaken =>
-      'An account with this email already exists. Try logging in instead.';
+  String get errorEmailTaken => 'An account with this email already exists. Try logging in instead.';
 
   @override
-  String get errorWeakPassword =>
-      'This password is too weak. Use at least 8 characters, mixing letters and numbers.';
+  String get errorWeakPassword => 'This password is too weak. Use at least 8 characters, mixing letters and numbers.';
 
   @override
-  String get errorNoInternet =>
-      'No internet connection. Check your connection and try again.';
+  String get errorNoInternet => 'No internet connection. Check your connection and try again.';
 
   @override
-  String get errorTooManyRequests =>
-      'Too many attempts. Please wait a few minutes and try again.';
+  String get errorTooManyRequests => 'Too many attempts. Please wait a few minutes and try again.';
 
   @override
   String get errorAccountDisabled => 'This account has been disabled.';
@@ -334,12 +319,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorMethodDisabled => 'This sign-in method isn\'t turned on yet.';
 
   @override
-  String get errorGoogleNotConfigured =>
-      'Google sign-in isn\'t set up for this app yet.';
+  String get errorGoogleNotConfigured => 'Google sign-in isn\'t set up for this app yet.';
 
   @override
-  String get errorGoogleFailed =>
-      'Google sign-in didn\'t work. Please try again.';
+  String get errorGoogleFailed => 'Google sign-in didn\'t work. Please try again.';
 
   @override
   String get errorForbidden => 'You don\'t have permission to do this.';
@@ -409,77 +392,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unitMeals(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'meals',
-      one: 'meal',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'meals', one: 'meal');
     return '$_temp0';
   }
 
   @override
   String unitPortions(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'portions',
-      one: 'portion',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'portions', one: 'portion');
     return '$_temp0';
   }
 
   @override
   String unitKg(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'kg',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'kg');
     return '$_temp0';
   }
 
   @override
   String unitPieces(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'pieces',
-      one: 'piece',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'pieces', one: 'piece');
     return '$_temp0';
   }
 
   @override
   String unitBoxes(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'boxes',
-      one: 'box',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'boxes', one: 'box');
     return '$_temp0';
   }
 
   @override
   String unitBags(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'bags',
-      one: 'bag',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'bags', one: 'bag');
     return '$_temp0';
   }
 
   @override
   String unitLiters(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'liters',
-      one: 'liter',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'liters', one: 'liter');
     return '$_temp0';
   }
 
@@ -540,8 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get donationNewTitle => 'Add a donation';
 
   @override
-  String get donationNewSubtitle =>
-      'Tell receivers what you have and when they can pick it up.';
+  String get donationNewSubtitle => 'Tell receivers what you have and when they can pick it up.';
 
   @override
   String get donationEditTitle => 'Edit donation';
@@ -553,8 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDescription => 'Description';
 
   @override
-  String get descriptionPlaceholder =>
-      'What is it, how is it packed, anything receivers should know?';
+  String get descriptionPlaceholder => 'What is it, how is it packed, anything receivers should know?';
 
   @override
   String get sectionAmount => 'How much?';
@@ -599,23 +546,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationAdded => 'Location added.';
 
   @override
-  String get locationFailed =>
-      'Couldn\'t get your location. Place the pin on the map instead.';
+  String get locationFailed => 'Couldn\'t get your location. Place the pin on the map instead.';
 
   @override
-  String get locationRequired =>
-      'Add the pickup location: use the button or tap the map.';
+  String get locationRequired => 'Add the pickup location: use the button or tap the map.';
 
   @override
-  String get mapPickHint =>
-      'Tap the map to set the location, or drag the pin to move it.';
+  String get mapPickHint => 'Tap the map to set the location, or drag the pin to move it.';
 
   @override
   String get sectionPhoto => 'Photo (optional)';
 
   @override
-  String get photoHint =>
-      'One photo, up to 5 MB. We make it smaller and remove its location data before uploading.';
+  String get photoHint => 'One photo, up to 5 MB. We make it smaller and remove its location data before uploading.';
 
   @override
   String get takePhoto => 'Camera';
@@ -676,8 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onlyOwner =>
-      'Only the donor who posted this donation can edit it.';
+  String get onlyOwner => 'Only the donor who posted this donation can edit it.';
 
   @override
   String get cancel => 'Cancel';
@@ -725,8 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupEndAfterStart => 'Pickup end must be after pickup start.';
 
   @override
-  String get pickupBeforeExpiry =>
-      'Pickup must end before (or when) the food expires.';
+  String get pickupBeforeExpiry => 'Pickup must end before (or when) the food expires.';
 
   @override
   String photoTooBig(int mb) {
@@ -734,12 +675,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoUnreadable =>
-      'This file couldn\'t be read as a photo. Try another one.';
+  String get photoUnreadable => 'This file couldn\'t be read as a photo. Try another one.';
 
   @override
-  String get photoPickFailed =>
-      'Couldn\'t open the camera or gallery. Please try again.';
+  String get photoPickFailed => 'Couldn\'t open the camera or gallery. Please try again.';
 
   @override
   String get cameraDenied =>
@@ -754,12 +693,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorDonationNotFound => 'Donation not found.';
 
   @override
-  String get errorDonationChanged =>
-      'This donation was just changed. Refresh and try again.';
+  String get errorDonationChanged => 'This donation was just changed. Refresh and try again.';
 
   @override
-  String get errorReservedNoDelete =>
-      'This donation is reserved and can\'t be deleted.';
+  String get errorReservedNoDelete => 'This donation is reserved and can\'t be deleted.';
 
   @override
   String get browseSubtitle => 'Surplus food near you, ready to be picked up.';
@@ -802,15 +739,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyTitle => 'No food available right now';
 
   @override
-  String get emptyText =>
-      'Check back soon: new donations are posted every day.';
+  String get emptyText => 'Check back soon: new donations are posted every day.';
 
   @override
   String get emptyFilteredTitle => 'No food matches your filters';
 
   @override
-  String get emptyFilteredText =>
-      'Try a different food type, a wider distance, or clear the search.';
+  String get emptyFilteredText => 'Try a different food type, a wider distance, or clear the search.';
 
   @override
   String get clearFilters => 'Clear filters';
@@ -825,8 +760,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filtersTitle => 'Filters';
 
   @override
-  String get locationOffBanner =>
-      'Turn on location to see the nearest food first and filter by distance.';
+  String get locationOffBanner => 'Turn on location to see the nearest food first and filter by distance.';
 
   @override
   String get mapAttribution => 'OpenStreetMap contributors';
@@ -885,9 +819,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reserveNow => 'Reserve now';
 
   @override
-  String get reserveComingSoon => 'Reserving opens in the next update.';
-
-  @override
   String get postedLabel => 'Posted';
 
   @override
@@ -906,8 +837,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get donationDeleted => 'Donation deleted.';
 
   @override
-  String get reservedCantChange =>
-      'It\'s reserved, so it can\'t be edited or deleted.';
+  String get reservedCantChange => 'It\'s reserved, so it can\'t be edited or deleted.';
 
   @override
   String get mapsOpenFailed => 'Couldn\'t open the maps app.';
@@ -921,8 +851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myDonationsEmptyTitle => 'You haven\'t posted any donations yet';
 
   @override
-  String get myDonationsEmptyText =>
-      'Have surplus food today? Post it and receivers nearby can reserve it.';
+  String get myDonationsEmptyText => 'Have surplus food today? Post it and receivers nearby can reserve it.';
 
   @override
   String get postFirst => 'Post your first donation';
@@ -941,13 +870,298 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notNow => 'Not now';
 
   @override
-  String get locationDeniedForever =>
-      'Location access is off for Food Rescue. You can turn it on in Settings.';
+  String get locationDeniedForever => 'Location access is off for Food Rescue. You can turn it on in Settings.';
 
   @override
-  String get locationServiceOff =>
-      'Your phone\'s location (GPS) is off. Turn it on and try again.';
+  String get locationServiceOff => 'Your phone\'s location (GPS) is off. Turn it on and try again.';
 
   @override
   String get openSettings => 'Open settings';
+
+  @override
+  String get reserveHint => 'The donor will confirm, then you\'ll see their phone number.';
+
+  @override
+  String get reservedToast => 'Reserved! The donor will confirm, then you\'ll see their phone number.';
+
+  @override
+  String get yourReservation => 'Your reservation';
+
+  @override
+  String get pendingText => 'Waiting for the donor to confirm. You\'ll get a notification.';
+
+  @override
+  String get confirmedText => 'Confirmed! The donor\'s phone is on your Reservations page.';
+
+  @override
+  String get completedText => 'You picked this up. Thank you for rescuing food!';
+
+  @override
+  String get cancelledText => 'This reservation was cancelled.';
+
+  @override
+  String get goToReservations => 'Open in Reservations';
+
+  @override
+  String notReservable(String status) {
+    return 'This donation is $status and can\'t be reserved.';
+  }
+
+  @override
+  String reservedBy(String name) {
+    return 'Reserved by $name';
+  }
+
+  @override
+  String get manageInReservations => 'Manage in Reservations';
+
+  @override
+  String get verifyToReserve => 'Confirm your email to reserve food.';
+
+  @override
+  String get tabActive => 'Active';
+
+  @override
+  String get tabPast => 'Past';
+
+  @override
+  String get reservationsReceiverIntro => 'Food you reserved. The donor\'s phone appears once they confirm.';
+
+  @override
+  String get reservationsDonorIntro => 'People who reserved your donations. Confirm them, then mark them as picked up.';
+
+  @override
+  String get emptyActiveTitle => 'No active reservations';
+
+  @override
+  String get emptyActiveReceiver => 'Find food near you on the Browse page.';
+
+  @override
+  String get emptyActiveDonor => 'When a receiver reserves one of your donations, it shows up here.';
+
+  @override
+  String get emptyPastTitle => 'No past reservations yet';
+
+  @override
+  String get emptyPastText => 'Picked-up and cancelled reservations appear here.';
+
+  @override
+  String get reservationTitle => 'Reservation';
+
+  @override
+  String get reservationNotFound => 'This reservation doesn\'t exist, or it isn\'t yours.';
+
+  @override
+  String get reservationStatusPending => 'Waiting for confirmation';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmed';
+
+  @override
+  String get reservationStatusCompleted => 'Picked up';
+
+  @override
+  String get reservationStatusCancelled => 'Cancelled';
+
+  @override
+  String get stepReserved => 'Reserved';
+
+  @override
+  String get stepConfirmed => 'Confirmed';
+
+  @override
+  String get stepPickedUp => 'Picked up';
+
+  @override
+  String get stepCancelled => 'Cancelled';
+
+  @override
+  String get progressTitle => 'Pickup progress';
+
+  @override
+  String get cancelledByDonor => 'Cancelled by the donor';
+
+  @override
+  String get cancelledByReceiver => 'Cancelled by the receiver';
+
+  @override
+  String get cancelledByYou => 'You cancelled it';
+
+  @override
+  String get cancelledByAdmin => 'Cancelled by the admins';
+
+  @override
+  String reservedOn(String date) {
+    return 'Reserved $date';
+  }
+
+  @override
+  String get pickupLabel => 'Pickup';
+
+  @override
+  String get phoneTitle => 'Phone';
+
+  @override
+  String get phoneAfterConfirm => 'Phone shown after confirmation';
+
+  @override
+  String get noPhoneOnFile => 'No phone on file';
+
+  @override
+  String callPerson(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get callFailed => 'Couldn\'t open the phone app.';
+
+  @override
+  String get actionConfirm => 'Confirm';
+
+  @override
+  String get actionComplete => 'Mark as picked up';
+
+  @override
+  String get actionCancel => 'Cancel reservation';
+
+  @override
+  String get cancelReservationTitle => 'Cancel this reservation?';
+
+  @override
+  String cancelReservationText(String name) {
+    return '$name will be told. The food becomes available to others again.';
+  }
+
+  @override
+  String get completeTitle => 'Mark as picked up?';
+
+  @override
+  String completeText(String name) {
+    return 'Do this only once $name has picked up the food.';
+  }
+
+  @override
+  String get keepIt => 'Keep it';
+
+  @override
+  String get yesCancel => 'Yes, cancel';
+
+  @override
+  String get yesPickedUp => 'Yes, picked up';
+
+  @override
+  String get confirmedToast => 'Confirmed. You can now see each other\'s phone numbers.';
+
+  @override
+  String get completedToast => 'Marked as picked up. Thank you for rescuing food!';
+
+  @override
+  String get cancelledToast => 'Reservation cancelled.';
+
+  @override
+  String get errorReservationTaken => 'Sorry, someone else reserved this food first.';
+
+  @override
+  String get errorDonationExpired => 'This donation has expired.';
+
+  @override
+  String get errorReservationTooSoon => 'Please wait a minute before reserving again.';
+
+  @override
+  String get errorReservationChanged => 'This reservation was just changed. Check it and try again.';
+
+  @override
+  String get errorReservationNotFound => 'This reservation no longer exists.';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyText => 'We\'ll let you know when something happens with your reservations.';
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count unread', one: '1 unread');
+    return '$_temp0';
+  }
+
+  @override
+  String get allCaughtUp => 'All caught up';
+
+  @override
+  String get unreadLabel => 'Unread';
+
+  @override
+  String unreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quantityOf(String quantity, String food) {
+    return '$quantity of $food';
+  }
+
+  @override
+  String notifReservationCreated(String name, String what) {
+    return '$name reserved your $what. Please confirm it.';
+  }
+
+  @override
+  String notifReservationConfirmed(String name, String what) {
+    return '$name confirmed your reservation for $what. You can now see their phone number.';
+  }
+
+  @override
+  String notifReservationCompleted(String name, String what) {
+    return '$name marked $what as picked up. Thank you for rescuing food!';
+  }
+
+  @override
+  String notifReservationCancelled(String name, String what) {
+    return '$name cancelled the reservation for $what.';
+  }
+
+  @override
+  String notifReviewReceived(String name, String rating, String what) {
+    return '$name rated you $rating ★ for $what.';
+  }
+
+  @override
+  String notifDonationRemoved(String what) {
+    return 'An admin removed your donation: $what.';
+  }
+
+  @override
+  String notifReservationRemoved(String what) {
+    return 'An admin removed $what, so your reservation was cancelled.';
+  }
+
+  @override
+  String notifDonationNearby(String km, String what, String name) {
+    return 'New near you ($km km): $what from $name.';
+  }
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min ago', one: '1 min ago');
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hrs ago', one: '1 hr ago');
+    return '$_temp0';
+  }
 }

@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/application/session.dart';
 import '../../auth/domain/app_user.dart';
+import '../../notifications/application/notification_providers.dart';
 
 /// One tab of the bottom bar.
 class ShellTab {
@@ -27,12 +28,7 @@ List<ShellTab> tabsFor(UserRole role) => [
   else
     ShellTab(AppRoutes.browse, Icons.travel_explore_outlined, Icons.travel_explore, (l) => l.navBrowse),
   ShellTab(AppRoutes.reservations, Icons.event_note_outlined, Icons.event_note, (l) => l.navReservations),
-  ShellTab(
-    AppRoutes.notifications,
-    Icons.notifications_none_outlined,
-    Icons.notifications,
-    (l) => l.navNotifications,
-  ),
+  ShellTab(AppRoutes.notifications, Icons.notifications_none_outlined, Icons.notifications, (l) => l.navNotifications),
   ShellTab(AppRoutes.profile, Icons.person_outline, Icons.person, (l) => l.navProfile),
 ];
 
@@ -49,6 +45,18 @@ class MainShell extends ConsumerWidget {
     final location = GoRouterState.of(context).matchedLocation;
     final index = tabs.indexWhere((t) => location.startsWith(t.path));
     final l10n = context.l10n;
+    // Live unread count (a Firestore stream): the badge updates by itself.
+    final unread = ref.watch(unreadCountProvider).value ?? 0;
+
+    Widget icon(ShellTab tab, IconData data, {Color? color}) {
+      final child = Icon(data, color: color);
+      if (tab.path != AppRoutes.notifications || unread == 0) return child;
+      return Badge(
+        label: Text(unread > 99 ? '99+' : '$unread'),
+        backgroundColor: AppColors.danger,
+        child: Semantics(label: l10n.unreadBadge(unread), child: child),
+      );
+    }
 
     return Scaffold(
       body: child,
@@ -58,8 +66,8 @@ class MainShell extends ConsumerWidget {
         destinations: [
           for (final tab in tabs)
             NavigationDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selectedIcon, color: AppColors.primary),
+              icon: icon(tab, tab.icon),
+              selectedIcon: icon(tab, tab.selectedIcon, color: AppColors.primary),
               label: tab.label(l10n),
             ),
         ],

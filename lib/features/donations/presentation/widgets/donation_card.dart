@@ -9,29 +9,44 @@ import '../donation_labels.dart';
 
 /// The donation photo, or a soft placeholder with the food type's icon.
 class DonationImage extends StatelessWidget {
-  const DonationImage({super.key, required this.donation, this.iconSize = 36});
+  DonationImage({super.key, required Donation donation, this.iconSize = 36})
+    : imageUrl = donation.imageUrl,
+      foodType = donation.foodType;
 
-  final Donation donation;
+  /// For places that only have the photo link and the food type (a reservation's snapshot).
+  const DonationImage.of({super.key, required this.imageUrl, required this.foodType, this.iconSize = 36});
+
+  final String? imageUrl;
+  final FoodType foodType;
   final double iconSize;
 
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
       color: AppColors.mint.withValues(alpha: 0.55),
-      child: Center(child: Icon(iconFor(donation.foodType), size: iconSize, color: AppColors.mintInk)),
+      child: Center(
+        child: Icon(iconFor(foodType), size: iconSize, color: AppColors.mintInk),
+      ),
     );
-    if (!donation.hasPhoto) return placeholder;
+    final url = imageUrl;
+    if (url == null || url.isEmpty) return placeholder;
 
     return Semantics(
       image: true,
-      label: context.l10n.photoOf(context.l10n.foodType(donation.foodType)),
+      label: context.l10n.photoOf(context.l10n.foodType(foodType)),
       child: Image.network(
-        donation.imageUrl!,
+        url,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => placeholder,
         loadingBuilder: (context, child, progress) => progress == null
             ? child
-            : Stack(fit: StackFit.expand, children: [placeholder, const Center(child: CircularProgressIndicator(strokeWidth: 2))]),
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  placeholder,
+                  const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ],
+              ),
       ),
     );
   }

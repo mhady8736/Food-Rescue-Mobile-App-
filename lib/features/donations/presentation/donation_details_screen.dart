@@ -2,28 +2,28 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/open_external.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/form_message.dart';
 import '../../../shared/widgets/osm_map.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../auth/application/session.dart';
 import '../../auth/domain/app_user.dart';
+import '../../reservations/application/reservation_providers.dart';
+import '../../reservations/data/reservation_repository.dart';
+import '../../reservations/domain/reservation.dart';
+import '../../reservations/presentation/reservation_labels.dart';
 import '../application/donation_providers.dart';
 import '../domain/donation.dart';
 import 'donation_labels.dart';
 import 'widgets/delete_donation.dart';
 import 'widgets/donation_card.dart';
-
-/// Google Maps directions to a point (opens the Maps app, or the browser).
-Uri directionsUri(double lat, double lng) =>
-    Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng');
 
 /// One donation: photo, all details, donor and rating, map, directions, and the
 /// owner's edit/delete (or the receiver's reserve button).
@@ -60,17 +60,6 @@ class _Details extends ConsumerWidget {
 
   final Donation donation;
 
-  Future<void> _directions(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.l10n.mapsOpenFailed;
-    final uri = directionsUri(donation.location.lat, donation.location.lng);
-    var ok = false;
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
-    if (!ok) messenger.showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -84,7 +73,10 @@ class _Details extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
-        AspectRatio(aspectRatio: 16 / 10, child: DonationImage(donation: donation, iconSize: 64)),
+        AspectRatio(
+          aspectRatio: 16 / 10,
+          child: DonationImage(donation: donation, iconSize: 64),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Column(
@@ -165,7 +157,7 @@ class _Details extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                onPressed: () => _directions(context),
+                onPressed: () => openDirections(context, donation.location.lat, donation.location.lng),
                 icon: const Icon(Icons.directions_outlined),
                 label: Text(l10n.getDirections),
               ),
@@ -173,21 +165,8 @@ class _Details extends ConsumerWidget {
 
               if (isOwner)
                 _OwnerActions(donation: donation, now: now)
-              else if (me?.role == UserRole.receiver) ...[
-                FilledButton.icon(
-                  style: AppButtonStyles.accent,
-                  // Reservations are the next step.
-                  onPressed: null,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: Text(l10n.reserveNow),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.reserveComingSoon,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall!.copyWith(color: AppColors.muted),
-                ),
-              ],
+              else if (me?.role == UserRole.receiver)
+                _ReceiverActions(donation: donation, now: now),
             ],
           ),
         ),
@@ -214,6 +193,27 @@ class _OwnerActions extends ConsumerWidget {
     final canEdit = donation.canEditAt(now);
     final canDelete = donation.canDeleteAt(now);
 
+    final reservationId = donation.activeReservationId;
+    if (reservationId != null) {
+      final reservation = ref.watch(reservationProvider(reservationId)).value;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FormMessage(
+            reservation == null
+                ? l10n.reservedCantChange
+                : '${l10n.reservedBy(reservation.receiverName)} · ${l10n.reservationStatus(reservation.status)}',
+            tone: FormMessageTone.info,
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: () => context.push(AppRoutes.reservation(reservationId)),
+            icon: const Icon(Icons.event_note_outlined),
+            label: Text(l10n.manageInReservations),
+          ),
+        ],
+      );
+    }
     if (!canEdit && !canDelete) {
       return FormMessage(l10n.reservedCantChange, tone: FormMessageTone.info);
     }
@@ -279,6 +279,109 @@ class _InfoRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The receiver's part: "Reserve now" while it is free, or their own reservation on it.
+class _ReceiverActions extends ConsumerStatefulWidget {
+  const _ReceiverActions({required this.donation, required this.now});
+
+  final Donation donation;
+  final DateTime now;
+
+  @override
+  ConsumerState<_ReceiverActions> createState() => _ReceiverActionsState();
+}
+
+class _ReceiverActionsState extends ConsumerState<_ReceiverActions> {
+  bool _reserving = false;
+  String? _error;
+
+  Future<void> _reserve() async {
+    final me = ref.read(sessionProvider).user;
+    if (me == null) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() {
+      _reserving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(reservationRepositoryProvider).reserve(donationId: widget.donation.id, uid: me.uid, name: me.name);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.reservedToast)));
+    } catch (e) {
+      debugPrint('[Reserve] failed: $e');
+      if (mounted) setState(() => _error = friendlyError(l10n, e));
+    } finally {
+      // Browse loads once (no live stream): refresh it so this food leaves (or stays off) the list.
+      if (mounted) ref.invalidate(availableDonationsProvider);
+      if (mounted) setState(() => _reserving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final mine = ref.watch(myReservationForDonationProvider(widget.donation.id)).value;
+    final status = widget.donation.statusAt(widget.now);
+
+    // My own reservation on it (not a cancelled one: then it may be reserved again).
+    if (mine != null && mine.status != ReservationStatus.cancelled) {
+      return AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l10n.yourReservation, style: text.titleMedium)),
+                StatusBadge(label: l10n.reservationStatus(mine.status), tone: reservationTone(mine.status)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(switch (mine.status) {
+              ReservationStatus.pending => l10n.pendingText,
+              ReservationStatus.confirmed => l10n.confirmedText,
+              _ => l10n.completedText,
+            }),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.reservation(mine.id)),
+              icon: const Icon(Icons.event_note_outlined),
+              label: Text(l10n.goToReservations),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (status != DonationStatus.available) {
+      return FormMessage(
+        status == DonationStatus.reserved ? l10n.errorReservationTaken : l10n.notReservable(l10n.status(status)),
+        tone: FormMessageTone.info,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_error != null) ...[FormMessage(_error!), const SizedBox(height: 10)],
+        FilledButton.icon(
+          style: AppButtonStyles.accent,
+          onPressed: _reserving ? null : _reserve,
+          icon: _reserving
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.bookmark_add_outlined),
+          label: Text(l10n.reserveNow),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.reserveHint,
+          textAlign: TextAlign.center,
+          style: text.bodySmall!.copyWith(color: AppColors.muted),
+        ),
+      ],
     );
   }
 }

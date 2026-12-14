@@ -6,6 +6,8 @@ import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
 import 'package:food_rescue/features/auth/application/session.dart';
 import 'package:food_rescue/features/auth/domain/app_user.dart';
 import 'package:food_rescue/features/donations/application/donation_providers.dart';
+import 'package:food_rescue/features/notifications/application/notification_providers.dart';
+import 'package:food_rescue/features/reservations/application/reservation_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +16,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   Session session = const Session(SessionStage.signedOut),
   Map<String, Object> saved = const {},
+  int unread = 0,
 }) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
@@ -25,6 +28,9 @@ Future<void> pumpApp(
         myPrivateProfileProvider.overrideWith((ref) => Stream.value(null)),
         firestoreReachableProvider.overrideWith((ref) async => true),
         myDonationsProvider.overrideWith((ref) => Stream.value(const [])),
+        myReservationsProvider.overrideWith((ref) => Stream.value(const [])),
+        notificationsProvider.overrideWith((ref) => Stream.value(const [])),
+        unreadCountProvider.overrideWith((ref) => Stream.value(unread)),
       ],
       child: const FoodRescueApp(),
     ),
@@ -116,6 +122,32 @@ void main() {
 
       expect(find.text('Browse'), findsOneWidget);
       expect(find.text('My donations'), findsNothing);
+    });
+
+    testWidgets('the Notifications tab shows a live unread badge', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.donor), unread: 3);
+
+      expect(find.descendant(of: find.byType(Badge), matching: find.text('3')), findsOneWidget);
+    });
+
+    testWidgets('no badge when everything is read', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.donor));
+
+      expect(find.byType(Badge), findsNothing);
+    });
+
+    testWidgets('Reservations: Active and Past tabs with empty states', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.receiver));
+
+      await tester.tap(find.text('Reservations').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('No active reservations'), findsOneWidget);
+      expect(find.text('Browse food'), findsWidgets);
+
+      await tester.tap(find.text('Past'));
+      await tester.pumpAndSettle();
+      expect(find.text('No past reservations yet'), findsOneWidget);
     });
 
     testWidgets('the profile tab has the language switch and Log out', (tester) async {

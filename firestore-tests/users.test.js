@@ -260,8 +260,9 @@ describe('users/{uid}/private/profile', () => {
 });
 
 describe('everything else stays closed', () => {
-  // Donations have their own rules now (donations.test.js).
-  test('collections without rules yet (reservations, reviews, notifications) are deny-all', async () => {
+  // Donations, reservations and notifications have their own rules and tests now.
+  // Here: strangers can't read or write them, and reviews have no rules yet.
+  test('unknown documents and collections without rules yet (reviews) are deny-all', async () => {
     for (const col of ['reservations', 'reviews', 'notifications', 'anything']) {
       await assertFails(getDoc(doc(alice().firestore(), `${col}/x`)));
       await assertFails(setDoc(doc(alice().firestore(), `${col}/x`), { a: 1 }));

@@ -1,17 +1,17 @@
 {
   "@@locale": "en",
-
   "appName": "Food Rescue",
-  "@appName": { "description": "App name (website: common.brand)." },
+  "@appName": {
+    "description": "App name (website: common.brand)."
+  },
   "appTagline": "Connecting surplus food with people who need it, so less food goes to waste.",
-  "@appTagline": { "description": "Website: meta.description." },
-
+  "@appTagline": {
+    "description": "Website: meta.description."
+  },
   "languageLabel": "Language",
   "languageSwitchTooltip": "Switch to Arabic",
-
   "heroEyebrow": "Less waste, more meals",
   "heroTitle": "Rescue food. Feed people.",
-
   "logIn": "Log in",
   "joinNow": "Join now",
   "logOut": "Log out",
@@ -20,19 +20,22 @@
   "retry": "Try again",
   "backToHome": "Back to home",
   "useAnotherAccount": "Use another account",
-
   "howTitle": "How it works",
   "stepLabel": "Step {n}",
-  "@stepLabel": { "placeholders": { "n": { "type": "int" } } },
+  "@stepLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "step1Title": "Post surplus food",
   "step1Text": "A donor adds what they have, how much, and when it can be picked up.",
   "step2Title": "Reserve it nearby",
   "step2Text": "Receivers see the food closest to them and reserve it in one tap.",
   "step3Title": "Pick it up",
   "step3Text": "The donor confirms, you both see each other's phone number, and the food gets picked up.",
-
   "splashError": "We couldn't connect. Check your internet connection and try again.",
-
   "emailLabel": "Email",
   "passwordLabel": "Password",
   "passwordHint": "At least 8 characters",
@@ -41,13 +44,11 @@
   "fullNameLabel": "Full name",
   "phoneLabel": "Phone (optional)",
   "phoneHint": "Only shared after you confirm a reservation",
-
   "loginTitle": "Welcome back",
   "loginSubtitle": "Log in to keep rescuing food.",
   "forgotLink": "Forgot password?",
   "newHere": "New here?",
   "continueWithGoogle": "Continue with Google",
-
   "registerTitle": "Create your account",
   "registerSubtitle": "It only takes a minute.",
   "joinAs": "I want to join as",
@@ -58,42 +59,59 @@
   "roleLockedNote": "You can't change this later.",
   "registerSubmit": "Create account",
   "haveAccount": "Already have an account?",
-
   "completeProfileTitle": "One more step",
   "completeProfileText": "Tell us how you'll use Food Rescue.",
-
   "verifyEyebrow": "One last step",
   "verifyTitle": "Confirm your email",
   "verifyText": "We sent a confirmation link to {email}. Open it, then come back and tap \"I've confirmed my email\".",
-  "@verifyText": { "placeholders": { "email": { "type": "String" } } },
+  "@verifyText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "verifyWhy": "Confirming your email keeps fake accounts out, so donors and receivers can trust each other.",
   "verifyCheck": "I've confirmed my email",
   "verifyResend": "Resend link",
   "verifyResendIn": "Resend link in {seconds}s",
-  "@verifyResendIn": { "placeholders": { "seconds": { "type": "int" } } },
+  "@verifyResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "verifySent": "A new link is on its way. Check your inbox (and spam folder).",
   "verifyNotYet": "Your email isn't confirmed yet. Open the link in the email, then try again.",
-
   "forgotTitle": "Reset your password",
   "forgotSubtitle": "Enter your account email. We'll send you a link to choose a new password.",
   "forgotSubmit": "Send link",
   "forgotSentText": "If an account exists for {email}, we sent a link to it. Check your inbox (and spam folder).",
-  "@forgotSentText": { "placeholders": { "email": { "type": "String" } } },
+  "@forgotSentText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "forgotBack": "Back to log in",
-
   "suspendedTitle": "Your account is suspended",
   "suspendedText": "You can't use Food Rescue with this account right now. If you think this is a mistake, please contact the Food Rescue team.",
-
   "navHome": "Home",
   "navMyDonations": "My donations",
   "navBrowse": "Browse",
   "navReservations": "Reservations",
   "navNotifications": "Alerts",
-
   "navProfile": "Profile",
-
   "homeHello": "Hello, {name}",
-  "@homeHello": { "placeholders": { "name": { "type": "String" } } },
+  "@homeHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeDonorText": "Have surplus food today? Post it, and a receiver nearby can reserve it.",
   "homeReceiverText": "Find food near you and reserve it in one tap.",
   "homeAdminText": "Admin tools will be added in a later step.",
@@ -103,10 +121,8 @@
   "reservationsTitle": "Reservations",
   "notificationsTitle": "Notifications",
   "profileTitle": "Your profile",
-
   "comingSoonTitle": "Coming in the next step",
   "comingSoonText": "We're building this page. It will be ready in one of the next steps.",
-
   "profileName": "Name",
   "profileEmail": "Email",
   "profileRole": "Account type",
@@ -117,7 +133,6 @@
   "roleDonor": "Donor",
   "roleReceiver": "Receiver",
   "roleAdmin": "Admin",
-
   "errorInvalidCredentials": "Invalid email or password.",
   "errorEmailTaken": "An account with this email already exists. Try logging in instead.",
   "errorWeakPassword": "This password is too weak. Use at least 8 characters, mixing letters and numbers.",
@@ -129,7 +144,6 @@
   "errorGoogleFailed": "Google sign-in didn't work. Please try again.",
   "errorForbidden": "You don't have permission to do this.",
   "errorGeneric": "Something went wrong. Please try again.",
-
   "nameRequired": "Name is required.",
   "nameMin": "Name must be at least 2 characters.",
   "nameMax": "Name is too long.",
@@ -141,7 +155,6 @@
   "phoneMax": "Phone is too long.",
   "phoneInvalid": "Use digits only (you can start with +).",
   "roleRequired": "Choose donor or receiver.",
-
   "foodTypeCookedMeals": "Cooked meals",
   "foodTypeBakery": "Bakery & bread",
   "foodTypeFruitsVegetables": "Fruits & vegetables",
@@ -152,34 +165,100 @@
   "foodTypeBeverages": "Beverages",
   "foodTypeOther": "Other",
   "unitMeals": "{count, plural, =1{meal} other{meals}}",
-  "@unitMeals": {"placeholders": {"count": {"type": "num"}}},
+  "@unitMeals": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitPortions": "{count, plural, =1{portion} other{portions}}",
-  "@unitPortions": {"placeholders": {"count": {"type": "num"}}},
+  "@unitPortions": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitKg": "{count, plural, other{kg}}",
-  "@unitKg": {"placeholders": {"count": {"type": "num"}}},
+  "@unitKg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitPieces": "{count, plural, =1{piece} other{pieces}}",
-  "@unitPieces": {"placeholders": {"count": {"type": "num"}}},
+  "@unitPieces": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitBoxes": "{count, plural, =1{box} other{boxes}}",
-  "@unitBoxes": {"placeholders": {"count": {"type": "num"}}},
+  "@unitBoxes": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitBags": "{count, plural, =1{bag} other{bags}}",
-  "@unitBags": {"placeholders": {"count": {"type": "num"}}},
+  "@unitBags": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "unitLiters": "{count, plural, =1{liter} other{liters}}",
-  "@unitLiters": {"placeholders": {"count": {"type": "num"}}},
+  "@unitLiters": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "statusAvailable": "Available",
   "statusReserved": "Reserved",
   "statusCompleted": "Completed",
   "statusExpired": "Expired",
   "statusRemoved": "Removed",
   "expiresInHours": "{count, plural, =1{Expires in 1 hr} other{Expires in {count} hrs}}",
-  "@expiresInHours": {"placeholders": {"count": {"type": "int"}}},
+  "@expiresInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "expiresInDays": "{count, plural, =1{Expires in 1 day} other{Expires in {count} days}}",
-  "@expiresInDays": {"placeholders": {"count": {"type": "int"}}},
+  "@expiresInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "expiresSoon": "Expires in < 1 hr",
   "timeExpired": "Expired",
   "kmAway": "{km} km",
-  "@kmAway": {"placeholders": {"km": {"type": "String"}}},
+  "@kmAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "metersAway": "{m} m",
-  "@metersAway": {"placeholders": {"m": {"type": "int"}}},
+  "@metersAway": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
   "donationNewTitle": "Add a donation",
   "donationNewSubtitle": "Tell receivers what you have and when they can pick it up.",
   "donationEditTitle": "Edit donation",
@@ -214,7 +293,13 @@
   "photoWillBeRemoved": "The photo will be removed when you save.",
   "preparingPhoto": "Preparing the photo…",
   "uploadingPhoto": "Uploading photo… {percent}%",
-  "@uploadingPhoto": {"placeholders": {"percent": {"type": "int"}}},
+  "@uploadingPhoto": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "fieldNotes": "Notes for the receiver (optional)",
   "notesPlaceholder": "e.g. Ask for Ahmed at the back door.",
   "publishDonation": "Publish donation",
@@ -224,7 +309,13 @@
   "donationPublished": "Donation published.",
   "changesSaved": "Changes saved.",
   "notEditable": "This donation is {status} and can no longer be edited.",
-  "@notEditable": {"placeholders": {"status": {"type": "String"}}},
+  "@notEditable": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "onlyOwner": "Only the donor who posted this donation can edit it.",
   "cancel": "Cancel",
   "foodTypeInvalid": "Choose a food type from the list.",
@@ -243,12 +334,24 @@
   "pickupEndAfterStart": "Pickup end must be after pickup start.",
   "pickupBeforeExpiry": "Pickup must end before (or when) the food expires.",
   "photoTooBig": "The photo is too large. The maximum is {mb} MB.",
-  "@photoTooBig": {"placeholders": {"mb": {"type": "int"}}},
+  "@photoTooBig": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
   "photoUnreadable": "This file couldn't be read as a photo. Try another one.",
   "photoPickFailed": "Couldn't open the camera or gallery. Please try again.",
   "cameraDenied": "Camera access is off for Food Rescue. You can turn it on in Settings, or choose a photo from the gallery.",
   "photoNotSaved": "Your other changes were saved, but the photo was not: {error}",
-  "@photoNotSaved": {"placeholders": {"error": {"type": "String"}}},
+  "@photoNotSaved": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorDonationNotFound": "Donation not found.",
   "errorDonationChanged": "This donation was just changed. Refresh and try again.",
   "errorReservedNoDelete": "This donation is reserved and can't be deleted.",
@@ -258,11 +361,23 @@
   "maxDistanceLabel": "Maximum distance",
   "anyDistance": "Any distance",
   "withinKm": "Within {km} km",
-  "@withinKm": {"placeholders": {"km": {"type": "int"}}},
+  "@withinKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "sortedByDistance": "Sorted by distance from you",
   "sortedBySoonest": "Sorted by: expiring soonest",
   "browseCount": "{count, plural, =1{1 donation available} other{{count} donations available}}",
-  "@browseCount": {"placeholders": {"count": {"type": "int"}}},
+  "@browseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "emptyTitle": "No food available right now",
   "emptyText": "Check back soon: new donations are posted every day.",
   "emptyFilteredTitle": "No food matches your filters",
@@ -279,7 +394,16 @@
   "donationDetailsTitle": "Donation",
   "donatedBy": "Donated by",
   "reviewsSummary": "{count, plural, =1{★ {rating} (1 review)} other{★ {rating} ({count} reviews)}}",
-  "@reviewsSummary": {"placeholders": {"count": {"type": "int"}, "rating": {"type": "String"}}},
+  "@reviewsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
   "noReviews": "No reviews yet",
   "aboutTitle": "About this food",
   "pickupWindow": "Pickup window",
@@ -289,7 +413,6 @@
   "locationTitle": "Pickup location",
   "getDirections": "Get directions",
   "reserveNow": "Reserve now",
-  "reserveComingSoon": "Reserving opens in the next update.",
   "postedLabel": "Posted",
   "edit": "Edit",
   "delete": "Delete",
@@ -299,7 +422,13 @@
   "reservedCantChange": "It's reserved, so it can't be edited or deleted.",
   "mapsOpenFailed": "Couldn't open the maps app.",
   "photoOf": "Photo of {food}",
-  "@photoOf": {"placeholders": {"food": {"type": "String"}}},
+  "@photoOf": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
   "myDonationsEmptyTitle": "You haven't posted any donations yet",
   "myDonationsEmptyText": "Have surplus food today? Post it and receivers nearby can reserve it.",
   "postFirst": "Post your first donation",
@@ -309,5 +438,245 @@
   "notNow": "Not now",
   "locationDeniedForever": "Location access is off for Food Rescue. You can turn it on in Settings.",
   "locationServiceOff": "Your phone's location (GPS) is off. Turn it on and try again.",
-  "openSettings": "Open settings"
+  "openSettings": "Open settings",
+  "reserveHint": "The donor will confirm, then you'll see their phone number.",
+  "reservedToast": "Reserved! The donor will confirm, then you'll see their phone number.",
+  "yourReservation": "Your reservation",
+  "pendingText": "Waiting for the donor to confirm. You'll get a notification.",
+  "confirmedText": "Confirmed! The donor's phone is on your Reservations page.",
+  "completedText": "You picked this up. Thank you for rescuing food!",
+  "cancelledText": "This reservation was cancelled.",
+  "goToReservations": "Open in Reservations",
+  "notReservable": "This donation is {status} and can't be reserved.",
+  "@notReservable": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reservedBy": "Reserved by {name}",
+  "@reservedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manageInReservations": "Manage in Reservations",
+  "verifyToReserve": "Confirm your email to reserve food.",
+  "tabActive": "Active",
+  "tabPast": "Past",
+  "reservationsReceiverIntro": "Food you reserved. The donor's phone appears once they confirm.",
+  "reservationsDonorIntro": "People who reserved your donations. Confirm them, then mark them as picked up.",
+  "emptyActiveTitle": "No active reservations",
+  "emptyActiveReceiver": "Find food near you on the Browse page.",
+  "emptyActiveDonor": "When a receiver reserves one of your donations, it shows up here.",
+  "emptyPastTitle": "No past reservations yet",
+  "emptyPastText": "Picked-up and cancelled reservations appear here.",
+  "reservationTitle": "Reservation",
+  "reservationNotFound": "This reservation doesn't exist, or it isn't yours.",
+  "reservationStatusPending": "Waiting for confirmation",
+  "reservationStatusConfirmed": "Confirmed",
+  "reservationStatusCompleted": "Picked up",
+  "reservationStatusCancelled": "Cancelled",
+  "stepReserved": "Reserved",
+  "stepConfirmed": "Confirmed",
+  "stepPickedUp": "Picked up",
+  "stepCancelled": "Cancelled",
+  "progressTitle": "Pickup progress",
+  "cancelledByDonor": "Cancelled by the donor",
+  "cancelledByReceiver": "Cancelled by the receiver",
+  "cancelledByYou": "You cancelled it",
+  "cancelledByAdmin": "Cancelled by the admins",
+  "reservedOn": "Reserved {date}",
+  "@reservedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupLabel": "Pickup",
+  "phoneTitle": "Phone",
+  "phoneAfterConfirm": "Phone shown after confirmation",
+  "noPhoneOnFile": "No phone on file",
+  "callPerson": "Call {name}",
+  "@callPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callFailed": "Couldn't open the phone app.",
+  "actionConfirm": "Confirm",
+  "actionComplete": "Mark as picked up",
+  "actionCancel": "Cancel reservation",
+  "cancelReservationTitle": "Cancel this reservation?",
+  "cancelReservationText": "{name} will be told. The food becomes available to others again.",
+  "@cancelReservationText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "completeTitle": "Mark as picked up?",
+  "completeText": "Do this only once {name} has picked up the food.",
+  "@completeText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepIt": "Keep it",
+  "yesCancel": "Yes, cancel",
+  "yesPickedUp": "Yes, picked up",
+  "confirmedToast": "Confirmed. You can now see each other's phone numbers.",
+  "completedToast": "Marked as picked up. Thank you for rescuing food!",
+  "cancelledToast": "Reservation cancelled.",
+  "errorReservationTaken": "Sorry, someone else reserved this food first.",
+  "errorDonationExpired": "This donation has expired.",
+  "errorReservationTooSoon": "Please wait a minute before reserving again.",
+  "errorReservationChanged": "This reservation was just changed. Check it and try again.",
+  "errorReservationNotFound": "This reservation no longer exists.",
+  "markAllRead": "Mark all as read",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyText": "We'll let you know when something happens with your reservations.",
+  "unreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allCaughtUp": "All caught up",
+  "unreadLabel": "Unread",
+  "unreadBadge": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "@unreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quantityOf": "{quantity} of {food}",
+  "@quantityOf": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReservationCreated": "{name} reserved your {what}. Please confirm it.",
+  "@notifReservationCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReservationConfirmed": "{name} confirmed your reservation for {what}. You can now see their phone number.",
+  "@notifReservationConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReservationCompleted": "{name} marked {what} as picked up. Thank you for rescuing food!",
+  "@notifReservationCompleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReservationCancelled": "{name} cancelled the reservation for {what}.",
+  "@notifReservationCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReviewReceived": "{name} rated you {rating} ★ for {what}.",
+  "@notifReviewReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDonationRemoved": "An admin removed your donation: {what}.",
+  "@notifDonationRemoved": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReservationRemoved": "An admin removed {what}, so your reservation was cancelled.",
+  "@notifReservationRemoved": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDonationNearby": "New near you ({km} km): {what} from {name}.",
+  "@notifDonationNearby": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{count, plural, =1{1 min ago} other{{count} min ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hr ago} other{{count} hrs ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
