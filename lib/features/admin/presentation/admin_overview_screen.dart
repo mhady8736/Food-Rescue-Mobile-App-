@@ -94,6 +94,7 @@ class AdminOverviewScreen extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           ),
         },
+        const ImpactLinkCard(),
       ],
     );
   }

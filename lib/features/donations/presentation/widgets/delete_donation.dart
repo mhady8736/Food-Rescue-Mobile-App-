@@ -32,7 +32,7 @@ Future<bool> confirmAndDeleteDonation(BuildContext context, WidgetRef ref, Donat
   if (ok != true) return false;
 
   try {
-    await ref.read(donationRepositoryProvider).delete(donation.id);
+    await ref.read(donationRepositoryProvider).delete(donation.id, donation.foodType);
     // The document is gone, so nothing points to the photo any more.
     await ref.read(photoStorageProvider).deleteQuietly(donation.imagePath);
     messenger.showSnackBar(SnackBar(content: Text(l10n.donationDeleted)));

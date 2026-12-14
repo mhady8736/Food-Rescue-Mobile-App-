@@ -4,7 +4,8 @@
   "type": "module",
   "description": "One-off admin tools that run on a trusted computer (never inside the app).",
   "scripts": {
-    "set-admin": "node set-admin.mjs"
+    "set-admin": "node set-admin.mjs",
+    "rebuild-impact": "node rebuild-impact.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.6.0"

@@ -12,7 +12,7 @@ final myDonationsProvider = StreamProvider<List<Donation>>((ref) {
 });
 
 /// One donation, live (details and edit pages). null = it doesn't exist (any more).
-final donationProvider = StreamProvider.family<Donation?, String>(
+final donationProvider = StreamProvider.autoDispose.family<Donation?, String>(
   (ref, id) => ref.watch(donationRepositoryProvider).watchOne(id),
 );
 
@@ -22,6 +22,6 @@ final availableDonationsProvider = FutureProvider<List<Donation>>(
 );
 
 /// A donor's donations that can be reserved now (their public profile).
-final availableDonationsOfProvider = StreamProvider.family<List<Donation>, String>(
+final availableDonationsOfProvider = StreamProvider.autoDispose.family<List<Donation>, String>(
   (ref, donorId) => ref.watch(donationRepositoryProvider).watchAvailableOf(donorId, DateTime.now()),
 );

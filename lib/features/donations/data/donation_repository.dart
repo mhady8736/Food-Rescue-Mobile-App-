@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/geo/geo.dart';
+import '../../impact/data/impact_writes.dart';
 import '../domain/donation.dart';
 
 /// Reads and writes `donations/{id}`. The rules in firestore.rules decide what is
@@ -66,40 +68,55 @@ class DonationRepository {
     String? imagePath,
     String? imageUrl,
   }) {
-    return _col
-        .doc(id)
-        .set({
-          'donorId': donorId,
-          'donorName': donorName,
-          ...draft.toEditableFields(),
-          'imagePath': ?imagePath,
-          'imageUrl': ?imageUrl,
-          'status': DonationStatus.available.name,
-          'activeReservationId': null,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        })
+    final fields = draft.toEditableFields();
+    return (_db.batch()
+          ..set(_col.doc(id), {
+            'donorId': donorId,
+            'donorName': donorName,
+            ...fields,
+            'imagePath': ?imagePath,
+            'imageUrl': ?imageUrl,
+            'status': DonationStatus.available.name,
+            'activeReservationId': null,
+            'createdAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          // +1 for its food type and its area on the Impact page.
+          ..setImpact(
+            _db,
+            ImpactWrites.posted(donationId: id, foodType: draft.foodType, geohash: encodeGeohash(draft.location)),
+          ))
+        .commit()
         .timeout(writeTimeout);
   }
 
   /// Saves the form. [photo] decides what happens to the photo fields:
   /// keep them, set new ones, or clear them.
-  Future<void> update(String id, DonationDraft draft, PhotoChange photo) {
-    return _col
-        .doc(id)
-        .update({
-          ...draft.toEditableFields(),
-          ...switch (photo) {
-            KeepPhoto() => const <String, Object?>{},
-            NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
-            RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
-          },
-          'updatedAt': FieldValue.serverTimestamp(),
-        })
-        .timeout(writeTimeout);
+  /// [previousFoodType] is the type before the edit: a new type moves its Impact count.
+  Future<void> update(String id, DonationDraft draft, PhotoChange photo, {required FoodType previousFoodType}) {
+    final batch = _db.batch()
+      ..update(_col.doc(id), {
+        ...draft.toEditableFields(),
+        ...switch (photo) {
+          KeepPhoto() => const <String, Object?>{},
+          NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
+          RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
+        },
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    if (draft.foodType != previousFoodType) {
+      batch.setImpact(_db, ImpactWrites.retyped(donationId: id, from: previousFoodType, to: draft.foodType));
+    }
+    return batch.commit().timeout(writeTimeout);
   }
 
-  Future<void> delete(String id) => _col.doc(id).delete().timeout(writeTimeout);
+  /// Deletes it and takes it off the Impact page's food-type count.
+  Future<void> delete(String id, FoodType foodType) =>
+      (_db.batch()
+            ..delete(_col.doc(id))
+            ..setImpact(_db, ImpactWrites.gone(donationId: id, foodType: foodType, byAdmin: false)))
+          .commit()
+          .timeout(writeTimeout);
 }
 
 /// What an edit does to the photo.

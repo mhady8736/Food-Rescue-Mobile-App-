@@ -528,13 +528,45 @@ The real protection is that they can't be reserved.
 
 **Optional tidy-up:** a rule lets the donor (or an admin) set `available` → `expired`, but only when `resource.data.expiryTime <= request.time`. The donor's app can do this when it opens "My donations". If nobody does it, nothing breaks.
 
-**Statistics:** the expired count = `count(status == 'expired')` + `count(status == 'available' && expiryTime <= now)`.
+**Statistics:** the expired count = `count(status == 'expired')` + `count(status == 'available' && expiryTime <= now)`. *(Step 8: the admin counters do exactly this, with one extra count query: `available && expiryTime > now`. The rest of the `available` donations are counted as expired.)*
 
 **Reserved food that expires:** the reservation stays as it is.
 - Either side can cancel it, and the donation then becomes `expired`.
 - The donor can still mark it completed if the pickup really happened.
 
 **Later (Blaze):** a scheduled function marks them `expired` every hour.
+
+### 11.6 The Impact page: `stats/impact` *(Step 8)*
+
+**One public document holds every number on the Impact page.** Anyone can read it, even logged out. Opening the page costs **1 read**, however much data there is. Counting the collections instead would cost one read per document, and visitors can't read most of them.
+
+| Field | Meaning |
+|---|---|
+| `completedPickups` | number of completed pickups |
+| `rescued.{unit}` | `{quantity, pickups}` per unit. Units are never added together (kilos are not meals). |
+| `byFoodType.{type}` | donations per food type (deleted and admin-removed ones are taken off) |
+| `byDay.{dayNumber}` | completed pickups per day. `dayNumber = floor((ms + 2h) / 1 day)`: the day in Cairo standard time. The app shows the last 30. |
+| `areas.{geohash5}` | donations per 5-letter geohash cell (about 5 km): the map. Never an exact address. |
+| `donors`, `receivers` | active accounts with that role |
+| `event` | `{kind, id, day, area}` of the last change; the rules check it (below). Always all four keys: `day` only for `complete`, `area` only for `post`, otherwise `null`. A merge keeps the keys it is not given, so a shorter event would still carry the last one's `day`. (Not `mergeFields`: with it, an increment starts again from 0.) |
+
+**How it stays up to date without a server.** The same batch or transaction as each action also writes `stats/impact` with `merge` and `FieldValue.increment`:
+
+| Action | `event.kind` | Change |
+|---|---|---|
+| Donor marks a pickup completed | `complete` | +1 pickup; + the reservation's quantity in its unit; +1 for the day |
+| Donor posts a donation | `post` | +1 food type; +1 area |
+| Donor changes the food type | `retype` | -1 old type, +1 new type |
+| Donor deletes a donation | `delete` | -1 food type |
+| Admin removes a donation | `remove` | -1 food type |
+| Sign-up | `join` | +1 donors or receivers |
+| Admin suspends / reactivates | `status` | -1 / +1 for that role |
+
+**What the rules check** (`validStatsEvent()` in `firestore.rules`): each kind may change only its own fields, by exactly the right amount, and only together with the real action in the same write (with `getAfter()`): for example, `complete` needs that reservation to go from `confirmed` to `completed` in this batch, done by its donor, with its own unit and quantity. Each id can be counted only once (the action itself can only happen once). The day may be yesterday, today or tomorrow from the server's point of view, to allow for a phone clock that is a little wrong.
+
+**The limit (said honestly):** the rules can't *force* an action to also update the counters. A modified app could complete a pickup without counting it. So the numbers can be **too low, never invented**: every +1 must match a real action. With Cloud Functions (Blaze plan) a trigger would count instead and this limit goes away.
+
+**Repair / first fill:** `scripts/admin/rebuild-impact.mjs` recounts everything from the real collections with the Admin SDK (run once for data from before Step 8, or after changing a role with `set-admin.mjs`, which doesn't touch the counters).
 
 ---
 

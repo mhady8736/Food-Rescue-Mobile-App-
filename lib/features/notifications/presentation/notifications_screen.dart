@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/form_message.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../auth/application/session.dart';
 import '../../reservations/presentation/reservation_labels.dart';
 import '../application/notification_providers.dart';
@@ -102,7 +103,7 @@ class NotificationsScreen extends ConsumerWidget {
             OutlinedButton(onPressed: refresh, child: Text(l10n.retry)),
           ],
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SkeletonList(count: 6, cardHeight: 84),
       },
     );
   }

@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/form_message.dart';
 import '../../../shared/widgets/location_prompt.dart';
 import '../../../shared/widgets/osm_map.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../donations/application/donation_providers.dart';
 import '../../donations/domain/browse_filter.dart';
 import '../../donations/domain/donation.dart';
@@ -137,7 +138,7 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen> {
                 onRefresh: _refresh,
                 child: ListView(padding: const EdgeInsets.all(20), children: [FormMessage(friendlyError(l10n, error))]),
               ),
-              AsyncValue(hasValue: false) => const Center(child: CircularProgressIndicator()),
+              AsyncValue(hasValue: false) => const SkeletonList(),
               _ when _mapView => _BrowseMap(items: items, me: _me, now: now, onRefresh: _refresh),
               _ => RefreshIndicator(
                 onRefresh: _refresh,

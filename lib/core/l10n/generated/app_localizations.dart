@@ -2776,6 +2776,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This donation was already removed.'**
   String get donationAlreadyRemoved;
+
+  /// No description provided for @impactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our impact'**
+  String get impactTitle;
+
+  /// No description provided for @impactIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every number here is counted from real activity in the app: no estimates.'**
+  String get impactIntro;
+
+  /// No description provided for @kpiCompletedPickups.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed pickups'**
+  String get kpiCompletedPickups;
+
+  /// No description provided for @kpiDonationsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations shared'**
+  String get kpiDonationsShared;
+
+  /// No description provided for @kpiActiveDonors.
+  ///
+  /// In en, this message translates to:
+  /// **'Active donors'**
+  String get kpiActiveDonors;
+
+  /// No description provided for @kpiActiveReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Active receivers'**
+  String get kpiActiveReceivers;
+
+  /// No description provided for @rescuedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Food rescued'**
+  String get rescuedTitle;
+
+  /// No description provided for @rescuedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Each unit is counted on its own: we never add kilos to meals.'**
+  String get rescuedText;
+
+  /// No description provided for @rescuedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed pickups yet.'**
+  String get rescuedEmpty;
+
+  /// No description provided for @pickupsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pickup} other{{count} pickups}}'**
+  String pickupsCount(int count);
+
+  /// No description provided for @foodTypesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations by food type'**
+  String get foodTypesTitle;
+
+  /// No description provided for @foodTypesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} is shared the most: {count} of {total} donations.'**
+  String foodTypesSummary(String food, int count, int total);
+
+  /// No description provided for @foodTypesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No donations shared yet.'**
+  String get foodTypesEmpty;
+
+  /// No description provided for @perDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups in the last {days} days'**
+  String perDayTitle(int days);
+
+  /// No description provided for @perDaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 pickup} other{{total} pickups}} in the last {days} days. Busiest day: {date} ({count}).'**
+  String perDaySummary(int total, int days, String date, int count);
+
+  /// No description provided for @perDayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No pickups in the last {days} days yet.'**
+  String perDayNone(int days);
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where food was shared'**
+  String get mapTitle;
+
+  /// No description provided for @mapSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Donations were posted in 1 area.} other{Donations were posted in {count} areas.}} Each circle is an area of about 5 km, never an exact address.'**
+  String mapSummary(int count);
+
+  /// No description provided for @mapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No donations posted yet.'**
+  String get mapEmpty;
+
+  /// No description provided for @impactFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from real pickups and donations. No CO₂, money or meal estimates.'**
+  String get impactFootnote;
+
+  /// No description provided for @seeImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'See our impact'**
+  String get seeImpact;
+
+  /// No description provided for @seeImpactShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Impact'**
+  String get seeImpactShort;
+
+  /// No description provided for @impactCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups, food rescued and where it happens.'**
+  String get impactCardText;
+
+  /// No description provided for @heroPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A bakery with fresh bread'**
+  String get heroPhotoLabel;
+
+  /// No description provided for @forDonorsEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'For donors'**
+  String get forDonorsEyebrow;
+
+  /// No description provided for @forDonorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn surplus food into someone\'s meal'**
+  String get forDonorsTitle;
+
+  /// No description provided for @forDonorsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Bakeries, restaurants and shops post what is left in a minute, and choose when it can be picked up.'**
+  String get forDonorsText;
+
+  /// No description provided for @forReceiversEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'For receivers'**
+  String get forReceiversEyebrow;
+
+  /// No description provided for @forReceiversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good food for your kitchen and community'**
+  String get forReceiversTitle;
+
+  /// No description provided for @forReceiversText.
+  ///
+  /// In en, this message translates to:
+  /// **'Community kitchens and families see fresh food nearby and reserve it with dignity.'**
+  String get forReceiversText;
+
+  /// No description provided for @ctaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to stop food waste?'**
+  String get ctaTitle;
+
+  /// No description provided for @ctaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the people sharing surplus food across Egypt.'**
+  String get ctaText;
+
+  /// No description provided for @photoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo credits'**
+  String get photoCredits;
+
+  /// No description provided for @creditsGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'The bakery, chef and community kitchen photos were generated for Food Rescue. They do not show real people or places.'**
+  String get creditsGenerated;
+
+  /// No description provided for @creditsUnsplash.
+  ///
+  /// In en, this message translates to:
+  /// **'The other photos are from Unsplash, free to use under the Unsplash License (resized).'**
+  String get creditsUnsplash;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,7 @@ import '../../features/donations/presentation/donation_details_screen.dart';
 import '../../features/donations/presentation/donation_form_screen.dart';
 import '../../features/donations/presentation/my_donations_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/impact/presentation/impact_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/change_password_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
@@ -37,6 +38,8 @@ export 'app_routes.dart';
 /// Kept as a plain function so it can be unit-tested without Firebase.
 @visibleForTesting
 String? guard(Session session, String location) {
+  // The Impact page is public (like the website's /impact).
+  if (location == AppRoutes.impact && session.stage != SessionStage.loading) return null;
   switch (session.stage) {
     case SessionStage.loading:
     case SessionStage.error:
@@ -77,7 +80,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  NoTransitionPage<void> tab(Widget child) => NoTransitionPage(child: child);
+  // Switching tabs: a quick cross-fade (no slide: the bottom bar stays put).
+  CustomTransitionPage<void> tab(Widget child) => CustomTransitionPage(
+    child: child,
+    transitionDuration: const Duration(milliseconds: 180),
+    reverseTransitionDuration: const Duration(milliseconds: 120),
+    transitionsBuilder: (_, animation, _, child) => FadeTransition(
+      opacity: CurveTween(curve: Curves.easeOut).animate(animation),
+      child: child,
+    ),
+  );
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
@@ -110,6 +122,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ReservationDetailsScreen(reservationId: state.pathParameters['id']!),
       ),
 
+      GoRoute(path: AppRoutes.impact, builder: (_, _) => const ImpactScreen()),
       GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: AppRoutes.changePassword, builder: (_, _) => const ChangePasswordScreen()),
       GoRoute(

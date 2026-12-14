@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/form_message.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../auth/application/session.dart';
 import '../../donations/application/donation_providers.dart';
@@ -63,7 +64,7 @@ class DonorDashboardView extends ConsumerWidget {
         children: [
           addButton,
           const SizedBox(height: 40),
-          const Center(child: CircularProgressIndicator()),
+          const SkeletonList(count: 3, padding: EdgeInsets.zero, shrinkWrap: true),
         ],
       );
     }
@@ -138,6 +139,7 @@ class DonorDashboardView extends ConsumerWidget {
               ),
           ],
         ],
+        const ImpactLinkCard(),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/firebase/firebase_providers.dart';
 import '../../auth/domain/app_user.dart';
 import '../../donations/domain/donation.dart';
+import '../../impact/data/impact_writes.dart';
 import '../../notifications/domain/app_notification.dart';
 import '../../reservations/domain/reservation.dart';
 import '../domain/admin_models.dart';
@@ -21,17 +22,27 @@ class AdminRepository {
   static const listLimit = 200;
 
   /// Count queries: about one read per 1000 documents counted (section 8).
-  Future<AdminCounters> counters() async {
+  Future<AdminCounters> counters({DateTime? at}) async {
+    final now = at ?? DateTime.now();
     Future<int> count(String collection, String field, String value) async =>
         (await _db.collection(collection).where(field, isEqualTo: value).count().get()).count ?? 0;
 
     final users = {for (final r in UserRole.values) r: count('users', 'role', r.name)};
     final donations = {for (final s in DonationStatus.values) s: count('donations', 'status', s.name)};
+    // Still "available" in the database but past its expiry time: show it as expired
+    // (nothing changes it until someone opens it, like on the website).
+    final stillGood = _db
+        .collection('donations')
+        .where('status', isEqualTo: DonationStatus.available.name)
+        .where('expiryTime', isGreaterThan: Timestamp.fromDate(now))
+        .count()
+        .get();
     final reservations = {for (final s in ReservationStatus.values) s: count('reservations', 'status', s.name)};
     Future<Map<K, int>> all<K>(Map<K, Future<int>> m) async => {for (final e in m.entries) e.key: await e.value};
+    final byStatus = await all(donations);
     return AdminCounters(
       users: await all(users),
-      donations: await all(donations),
+      donations: liveDonationCounts(byStatus, availableNow: (await stillGood).count ?? 0),
       reservations: await all(reservations),
     );
   }
@@ -59,9 +70,17 @@ class AdminRepository {
 
   /// Suspend or re-activate an account. Suspended users are blocked at once: every write
   /// rule reads their status. An admin can't suspend themselves (the rules agree).
-  Future<void> setStatus({required String adminUid, required String uid, required UserStatus status}) {
-    if (uid == adminUid) throw const AdminException(AdminProblem.cantSuspendSelf);
-    return _db.collection('users').doc(uid).update({'status': status.name}).timeout(writeTimeout);
+  /// Donors and receivers also move the Impact page's "active" counts, in the same batch.
+  Future<void> setStatus({required String adminUid, required AppUser user, required UserStatus status}) {
+    if (user.uid == adminUid) throw const AdminException(AdminProblem.cantSuspendSelf);
+    final batch = _db.batch()..update(_db.collection('users').doc(user.uid), {'status': status.name});
+    if (user.status != status && UserRole.selectable.contains(user.role)) {
+      batch.setImpact(
+        _db,
+        ImpactWrites.statusChanged(uid: user.uid, role: user.role, nowActive: status == UserStatus.active),
+      );
+    }
+    return batch.commit().timeout(writeTimeout);
   }
 
   /// Every donation, any status, newest first.
@@ -118,6 +137,11 @@ class AdminRepository {
             'reservationId': null,
             'donationId': donationId,
           });
+        // Off the Impact page's food-type count.
+        final type = FoodType.tryParse(data['foodType']);
+        if (type != null) {
+          tx.setImpact(_db, ImpactWrites.gone(donationId: donationId, foodType: type, byAdmin: true));
+        }
       })
       .timeout(writeTimeout);
 

@@ -29,8 +29,8 @@ double distanceKm(GeoPoint2 a, GeoPoint2 b) {
 
   final dLat = rad(b.lat - a.lat);
   final dLng = rad(b.lng - a.lng);
-  final h = math.pow(math.sin(dLat / 2), 2) +
-      math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
+  final h =
+      math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
   return 2 * earthRadiusKm * math.asin(math.min(1, math.sqrt(h)));
 }
 
@@ -74,4 +74,28 @@ String encodeGeohash(GeoPoint2 p, {int precision = 9}) {
     }
   }
   return out.toString();
+}
+
+/// The middle of a geohash cell (null for an invalid geohash). Used for the Impact map's
+/// area cells.
+GeoPoint2? decodeGeohashCenter(String hash) {
+  if (hash.isEmpty) return null;
+  var latMin = -90.0, latMax = 90.0, lngMin = -180.0, lngMax = 180.0;
+  var evenBit = true;
+  for (final c in hash.split('')) {
+    final value = _base32.indexOf(c);
+    if (value < 0) return null;
+    for (var bit = 4; bit >= 0; bit--) {
+      final on = (value >> bit) & 1 == 1;
+      if (evenBit) {
+        final mid = (lngMin + lngMax) / 2;
+        on ? lngMin = mid : lngMax = mid;
+      } else {
+        final mid = (latMin + latMax) / 2;
+        on ? latMin = mid : latMax = mid;
+      }
+      evenBit = !evenBit;
+    }
+  }
+  return GeoPoint2((latMin + latMax) / 2, (lngMin + lngMax) / 2);
 }

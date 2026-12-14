@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/offline_exception.dart';
 import '../../../core/firebase/firebase_providers.dart';
 import '../../../core/geo/geo.dart';
+import '../../impact/data/impact_writes.dart';
 import '../domain/app_user.dart';
 
 /// Reads and writes the user documents (docs/data-model.md, section 2).
@@ -87,7 +88,9 @@ class UserRepository {
         'email': email,
         if (trimmedPhone.isNotEmpty) 'phone': trimmedPhone,
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      })
+      // One more donor or receiver on the Impact page.
+      ..setImpact(_db, ImpactWrites.joined(uid: uid, role: role));
     return batch.commit().timeout(writeTimeout);
   }
 }

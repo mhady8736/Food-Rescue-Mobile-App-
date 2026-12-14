@@ -15,6 +15,18 @@ class AdminCounters {
   int get totalReservations => reservations.values.fold(0, (a, b) => a + b);
 }
 
+/// Stored counts per status, with "available but past its expiry time" moved to expired.
+/// [availableNow] is the count of available donations that have not expired yet.
+Map<DonationStatus, int> liveDonationCounts(Map<DonationStatus, int> stored, {required int availableNow}) {
+  final available = stored[DonationStatus.available] ?? 0;
+  final pastExpiry = (available - availableNow).clamp(0, available);
+  return {
+    ...stored,
+    DonationStatus.available: available - pastExpiry,
+    DonationStatus.expired: (stored[DonationStatus.expired] ?? 0) + pastExpiry,
+  };
+}
+
 /// Admin user list: search by name (or exact email), filter by role and status.
 List<AppUser> filterUsers(List<AppUser> all, {String search = '', UserRole? role, UserStatus? status}) {
   final q = search.trim().toLowerCase();

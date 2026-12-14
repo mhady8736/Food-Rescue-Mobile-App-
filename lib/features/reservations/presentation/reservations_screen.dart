@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/form_message.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../auth/application/session.dart';
 import '../../auth/domain/app_user.dart';
 import '../application/reservation_providers.dart';
@@ -41,7 +42,7 @@ class ReservationsScreen extends ConsumerWidget {
           OutlinedButton(onPressed: () => ref.invalidate(myReservationsProvider), child: Text(l10n.retry)),
         ],
       ),
-      _ => const Center(child: CircularProgressIndicator()),
+      _ => const SkeletonList(cardHeight: 150),
     };
 
     final activeCount = all.value?.where((r) => r.status.isActive).length;

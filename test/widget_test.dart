@@ -10,6 +10,8 @@ import 'package:food_rescue/features/auth/domain/app_user.dart';
 import 'package:food_rescue/features/donations/application/donation_providers.dart';
 import 'package:food_rescue/features/donations/domain/donation.dart';
 import 'package:food_rescue/features/home/application/dashboard_providers.dart';
+import 'package:food_rescue/features/impact/application/impact_providers.dart';
+import 'package:food_rescue/features/impact/domain/impact_stats.dart';
 import 'package:food_rescue/features/notifications/application/notification_providers.dart';
 import 'package:food_rescue/features/reservations/application/reservation_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +24,7 @@ Future<void> pumpApp(
   Map<String, Object> saved = const {},
   int unread = 0,
   int completed = 0,
+  ImpactStats impact = ImpactStats.empty,
 }) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
@@ -42,6 +45,7 @@ Future<void> pumpApp(
         adminCountersProvider.overrideWith((ref) async => counters),
         adminUsersProvider.overrideWith((ref) => Stream.value(const [])),
         adminDonationsProvider.overrideWith((ref) => Stream.value(const [])),
+        impactProvider.overrideWith((ref) async => impact),
       ],
       child: const FoodRescueApp(),
     ),
@@ -73,8 +77,8 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Rescue food. Feed people.'), findsOneWidget);
-      expect(find.text('Join now'), findsOneWidget);
-      expect(Directionality.of(tester.element(find.text('Join now'))), TextDirection.ltr);
+      expect(find.text('Join now'), findsWidgets);
+      expect(Directionality.of(tester.element(find.text('Join now').first)), TextDirection.ltr);
     });
 
     testWidgets('switching to Arabic flips to right to left and is saved', (tester) async {
@@ -83,8 +87,8 @@ void main() {
       await tester.tap(find.text('عربي'));
       await tester.pumpAndSettle();
 
-      expect(find.text('انضم الآن'), findsOneWidget);
-      expect(Directionality.of(tester.element(find.text('انضم الآن'))), TextDirection.rtl);
+      expect(find.text('انضم الآن'), findsWidgets);
+      expect(Directionality.of(tester.element(find.text('انضم الآن').first)), TextDirection.rtl);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('app_locale'), 'ar');
     });
@@ -102,14 +106,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Welcome back'), findsOneWidget);
 
-      await tester.tap(find.text('Join now'));
+      await tester.tap(find.text('Join now').first);
       await tester.pumpAndSettle();
       expect(find.text('Create your account'), findsOneWidget);
     });
 
     testWidgets('the register form checks the fields before sending anything', (tester) async {
       await pumpApp(tester);
-      await tester.tap(find.text('Join now'));
+      await tester.tap(find.text('Join now').first);
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Create account'));
@@ -222,6 +226,43 @@ void main() {
       expect(find.text('عربي'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Log out'), 200);
       expect(find.text('Log out'), findsOneWidget);
+    });
+  });
+
+  group('impact', () {
+    final stats = ImpactStats.fromMap({
+      'completedPickups': 12,
+      'rescued': {
+        'kg': {'quantity': 7.5, 'pickups': 2},
+      },
+      'byFoodType': {'bakery': 4, 'dairy': 2},
+      'byDay': {'${dayNumber(DateTime.now())}': 3},
+      'donors': 3,
+      'receivers': 5,
+    });
+
+    testWidgets('the welcome page shows real numbers and opens the Impact page logged out', (tester) async {
+      await pumpApp(tester, impact: stats);
+
+      expect(find.text('12'), findsOneWidget);
+      await tester.tap(find.text('Completed pickups'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Our impact'), findsOneWidget);
+      expect(find.text('7.5 kg'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Bakery & bread is shared the most: 4 of 6 donations.'), 300);
+      expect(find.text('Bakery & bread is shared the most: 4 of 6 donations.'), findsOneWidget);
+      await tester.scrollUntilVisible(find.textContaining('3 pickups in the last 30 days'), 300);
+    });
+
+    testWidgets('empty impact says so instead of showing empty charts', (tester) async {
+      await pumpApp(tester, session: readySession(UserRole.receiver));
+      await tester.scrollUntilVisible(find.text('See our impact'), 300);
+      await tester.tap(find.text('See our impact'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No completed pickups yet.'), findsOneWidget);
+      expect(find.text('No donations shared yet.'), findsOneWidget);
     });
   });
 

@@ -226,7 +226,7 @@ class _UserAdminTileState extends ConsumerState<UserAdminTile> {
           .read(adminRepositoryProvider)
           .setStatus(
             adminUid: ref.read(sessionProvider).authUser!.uid,
-            uid: u.uid,
+            user: u,
             status: suspend ? UserStatus.suspended : UserStatus.active,
           );
       ref.invalidate(adminCountersProvider);

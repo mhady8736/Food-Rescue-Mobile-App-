@@ -555,6 +555,151 @@ service cloud.firestore {
             && d.imagePath.matches('donations/' + d.donorId + '/' + donationId + '/photo_[0-9]+[.]jpg'));
     }
 
+    // ---------- stats/impact: the public Impact page (section 12) ----------
+    // One document with every number the Impact page shows, so opening the page costs ONE
+    // read, also for visitors who are not logged in. The app updates it in the same batch
+    // as the real event. Each update must name its event, and the rules check that this
+    // event really happens in the same write and that the numbers move by exactly it.
+    // An event can happen only once (a reservation is completed once, a donation is
+    // created once...), so nobody can count anything twice or invent numbers.
+
+    function statsPath() {
+      return /databases/$(database)/documents/stats/impact;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    match /stats/{statId} {
+      allow read: if true;
+      allow create, update: if statId == 'impact' && signedIn() && validStatsEvent();
+      allow delete: if false;
+    }
+
+    // The stats as they were (an empty map before the very first event).
+    function statsBefore() {
+      return resource == null ? {} : resource.data;
+    }
+
+    // Counter at `path` (a list of keys) goes up by exactly n.
+    function plus(path, n) {
+      return incoming().get(path, 0) == statsBefore().get(path, 0) + n;
+    }
+
+    // Only these top-level fields (and `event`) change.
+    function statsChanges(keys) {
+      return incoming().diff(statsBefore()).affectedKeys().hasOnly(keys.concat(['event']));
+    }
+
+    // Inside the map `name`, only the given keys change.
+    function inside(name, keys) {
+      return incoming().get(name, {}).diff(statsBefore().get(name, {})).affectedKeys().hasOnly(keys);
+    }
+
+    // Day number in Cairo standard time (UTC+2), as a string key: "20436".
+    function dayKey(t) {
+      return string(int(math.floor((t.toMillis() + 7200000) / 86400000)));
+    }
+
+    // `event` always has the same four keys; `day` is only for `complete`, `area` only for
+    // `post`, null otherwise. (The app writes all four every time: a merge keeps keys it is
+    // not given, so a shorter event would still carry the last event's `day` or `area`.)
+    function validStatsEvent() {
+      let e = incoming().event;
+      let day = e.get('day', null);
+      let area = e.get('area', null);
+      // (At sign-up there is no profile yet to check, so `join` checks the new one.)
+      return e is map && e.keys().hasOnly(['kind', 'id', 'day', 'area']) && e.id is string
+        && (e.kind == 'join' || isActive())
+        && (e.kind == 'complete' || day == null) && (e.kind == 'post' || area == null) && (
+           (e.kind == 'complete' && statsComplete(e))
+        || (e.kind == 'post' && statsPost(e))
+        || (e.kind == 'retype' && statsRetype(e.id))
+        || (e.kind == 'delete' && statsDelete(e.id))
+        || (e.kind == 'remove' && statsRemove(e.id))
+        || (e.kind == 'join' && statsJoin(e.id))
+        || (e.kind == 'status' && statsStatus(e.id)));
+    }
+
+    // A pickup is completed (confirmed -> completed by its donor, in this write):
+    // +1 pickup, + its quantity in ITS unit, +1 on today's day (server clock, +/- one day
+    // for a phone clock that is a little off around midnight).
+    function statsComplete(e) {
+      let r = get(reservationPath(e.id)).data;
+      let u = r.donation.unit;
+      let today = request.time;
+      return isOwner(r.donorId) && r.status == 'confirmed'
+        && getAfter(reservationPath(e.id)).data.status == 'completed'
+        && statsChanges(['completedPickups', 'rescued', 'byDay'])
+        && plus(['completedPickups'], 1)
+        && inside('rescued', [u])
+        && plus(['rescued', u, 'pickups'], 1)
+        && plus(['rescued', u, 'quantity'], r.donation.quantity)
+        && incoming().rescued[u].keys().hasOnly(['pickups', 'quantity'])
+        && e.day in [dayKey(today - duration.value(1, 'd')), dayKey(today), dayKey(today + duration.value(1, 'd'))]
+        && inside('byDay', [e.day])
+        && plus(['byDay', e.day], 1);
+    }
+
+    // A new donation (created in this write): +1 for its food type and +1 for its area
+    // (the first 5 geohash letters, a cell of about 5 km: never the exact address).
+    function statsPost(e) {
+      let d = getAfter(donationPath(e.id)).data;
+      return !exists(donationPath(e.id)) && d.donorId == request.auth.uid
+        && statsChanges(['byFoodType', 'areas'])
+        && inside('byFoodType', [d.foodType]) && plus(['byFoodType', d.foodType], 1)
+        && e.area is string && e.area.size() == 5 && d.geohash.matches(e.area + '.*')
+        && inside('areas', [e.area]) && plus(['areas', e.area], 1);
+    }
+
+    // The donor changes the food type of their donation (in this write).
+    function statsRetype(did) {
+      let d = get(donationPath(did)).data;
+      let after = getAfter(donationPath(did)).data;
+      return isOwner(d.donorId) && d.foodType != after.foodType
+        && statsChanges(['byFoodType'])
+        && inside('byFoodType', [d.foodType, after.foodType])
+        && plus(['byFoodType', d.foodType], -1) && plus(['byFoodType', after.foodType], 1);
+    }
+
+    // The donor deletes their donation (in this write): -1 for its food type.
+    function statsDelete(did) {
+      let d = get(donationPath(did)).data;
+      return isOwner(d.donorId) && !existsAfter(donationPath(did))
+        && statsChanges(['byFoodType'])
+        && inside('byFoodType', [d.foodType]) && plus(['byFoodType', d.foodType], -1);
+    }
+
+    // An admin removes a donation (in this write): -1 for its food type.
+    function statsRemove(did) {
+      let d = get(donationPath(did)).data;
+      return isAdmin() && d.status != 'removed'
+        && getAfter(donationPath(did)).data.status == 'removed'
+        && statsChanges(['byFoodType'])
+        && inside('byFoodType', [d.foodType]) && plus(['byFoodType', d.foodType], -1);
+    }
+
+    function roleCounter(role) {
+      return role == 'donor' ? 'donors' : 'receivers';
+    }
+
+    // Someone signs up (their profile is created in this write): +1 donor or receiver.
+    function statsJoin(uid) {
+      let u = getAfter(userPath(uid)).data;
+      return isOwner(uid) && !exists(userPath(uid))
+        && statsChanges([roleCounter(u.role)]) && plus([roleCounter(u.role)], 1);
+    }
+
+    // An admin suspends (-1) or re-activates (+1) a donor or receiver, in this write.
+    function statsStatus(uid) {
+      let before = get(userPath(uid)).data;
+      let after = getAfter(userPath(uid)).data;
+      return isAdmin() && before.role in ['donor', 'receiver'] && before.status != after.status
+        && statsChanges([roleCounter(before.role)])
+        && plus([roleCounter(before.role)], after.status == 'active' ? 1 : -1);
+    }
+
     function validPrivateProfile() {
       let data = incoming();
       return hasFields(['email', 'updatedAt'], ['phone', 'address', 'location', 'geohash'])

@@ -31,6 +31,9 @@ abstract final class AppRoutes {
   static const changePassword = '/profile/password';
   static const userProfile = '/users/:id';
 
+  /// The public Impact page: open to everyone, also logged out.
+  static const impact = '/impact';
+
   /// Address of someone's public profile, e.g. /users/abc123.
   static String user(String id) => '/users/$id';
 

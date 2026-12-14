@@ -63,6 +63,15 @@ abstract final class AppTheme {
       fontFamilyFallback: const [_cairo],
       textTheme: textTheme,
 
+      // Smooth page changes: Android's newer "fade forwards" (works with predictive back),
+      // the native slide on iOS.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          ...const PageTransitionsTheme().builders,
+          TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
+
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.cream,
         foregroundColor: AppColors.primary,
@@ -83,6 +92,15 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppRadius.card),
           side: const BorderSide(color: AppColors.outlineSoft),
         ),
+      ),
+
+      // Messages float above the bottom bar, rounded like the cards.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.primary,
+        contentTextStyle: textTheme.bodyMedium!.copyWith(color: AppColors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       ),
 
       // Buttons: all pill shaped.
@@ -228,8 +246,5 @@ abstract final class AppTheme {
 /// Extra button styles that the theme can't express as a default.
 abstract final class AppButtonStyles {
   /// Warm amber pill for the most important call to action (e.g. "Join the movement").
-  static final accent = FilledButton.styleFrom(
-    backgroundColor: AppColors.accent,
-    foregroundColor: AppColors.primary,
-  );
+  static final accent = FilledButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: AppColors.primary);
 }

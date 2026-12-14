@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/firebase/firebase_providers.dart';
 import '../../donations/domain/donation.dart';
+import '../../impact/data/impact_writes.dart';
 import '../../notifications/domain/app_notification.dart';
 import '../domain/reservation.dart';
 
@@ -200,7 +201,17 @@ class ReservationRepository {
                   'status': DonationStatus.completed.name,
                   'activeReservationId': null,
                   'updatedAt': FieldValue.serverTimestamp(),
-                });
+                })
+                // The Impact page: one more pickup, its food in its own unit, and today.
+                ..setImpact(
+                  _db,
+                  ImpactWrites.completed(
+                    reservationId: reservationId,
+                    unit: current.donation.unit,
+                    quantity: current.donation.quantity,
+                    now: DateTime.now(),
+                  ),
+                );
             case ReservationAction.cancel:
               tx
                 ..update(ref, {

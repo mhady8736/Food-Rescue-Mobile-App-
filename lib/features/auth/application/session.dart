@@ -41,7 +41,7 @@ class Session {
 final authUserProvider = StreamProvider<User?>((ref) => ref.watch(authRepositoryProvider).userChanges());
 
 /// The public profile of one user, live.
-final userDocProvider = StreamProvider.family<AppUser?, String>(
+final userDocProvider = StreamProvider.autoDispose.family<AppUser?, String>(
   (ref, uid) => ref.watch(userRepositoryProvider).watchUser(uid),
 );
 

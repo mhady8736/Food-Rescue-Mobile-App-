@@ -1709,4 +1709,156 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get donationAlreadyRemoved => 'هذا التبرع أُزيل بالفعل.';
+
+  @override
+  String get impactTitle => 'أثرنا';
+
+  @override
+  String get impactIntro =>
+      'كل رقم هنا محسوب من نشاط حقيقي في التطبيق، بدون أي تقديرات.';
+
+  @override
+  String get kpiCompletedPickups => 'عمليات استلام مكتملة';
+
+  @override
+  String get kpiDonationsShared => 'تبرعات تمت مشاركتها';
+
+  @override
+  String get kpiActiveDonors => 'متبرعون نشطون';
+
+  @override
+  String get kpiActiveReceivers => 'مستلمون نشطون';
+
+  @override
+  String get rescuedTitle => 'الطعام الذي تم إنقاذه';
+
+  @override
+  String get rescuedText =>
+      'كل وحدة تُحسب وحدها: لا نجمع الكيلوجرامات مع الوجبات أبدًا.';
+
+  @override
+  String get rescuedEmpty => 'لا توجد عمليات استلام مكتملة بعد.';
+
+  @override
+  String pickupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية استلام',
+      many: '$count عملية استلام',
+      few: '$count عمليات استلام',
+      two: 'عمليتا استلام',
+      one: 'عملية استلام واحدة',
+      zero: 'لا توجد عمليات استلام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get foodTypesTitle => 'التبرعات حسب نوع الطعام';
+
+  @override
+  String foodTypesSummary(String food, int count, int total) {
+    return '$food هو الأكثر مشاركة: $count من أصل $total تبرعًا.';
+  }
+
+  @override
+  String get foodTypesEmpty => 'لم تتم مشاركة أي تبرعات بعد.';
+
+  @override
+  String perDayTitle(int days) {
+    return 'عمليات الاستلام في آخر $days يومًا';
+  }
+
+  @override
+  String perDaySummary(int total, int days, String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total عملية استلام',
+      few: '$total عمليات استلام',
+      two: 'عمليتا استلام',
+      one: 'عملية استلام واحدة',
+      zero: 'لا توجد عمليات استلام',
+    );
+    return '$_temp0 في آخر $days يومًا. أكثر يوم: $date ($count).';
+  }
+
+  @override
+  String perDayNone(int days) {
+    return 'لا توجد عمليات استلام في آخر $days يومًا بعد.';
+  }
+
+  @override
+  String get mapTitle => 'أين تمت مشاركة الطعام';
+
+  @override
+  String mapSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نُشرت التبرعات في $count منطقة.',
+      few: 'نُشرت التبرعات في $count مناطق.',
+      two: 'نُشرت التبرعات في منطقتين.',
+      one: 'نُشرت التبرعات في منطقة واحدة.',
+    );
+    return '$_temp0 كل دائرة منطقة مساحتها نحو 5 كم، وليست عنوانًا محددًا أبدًا.';
+  }
+
+  @override
+  String get mapEmpty => 'لم يُنشر أي تبرع بعد.';
+
+  @override
+  String get impactFootnote =>
+      'محسوب من عمليات استلام وتبرعات حقيقية. لا تقديرات لثاني أكسيد الكربون أو المال أو عدد الوجبات.';
+
+  @override
+  String get seeImpact => 'شاهد أثرنا';
+
+  @override
+  String get seeImpactShort => 'الأثر';
+
+  @override
+  String get impactCardText =>
+      'عمليات الاستلام والطعام الذي أُنقذ وأين يحدث ذلك.';
+
+  @override
+  String get heroPhotoLabel => 'مخبز به خبز طازج';
+
+  @override
+  String get forDonorsEyebrow => 'للمتبرعين';
+
+  @override
+  String get forDonorsTitle => 'حوّل فائض الطعام إلى وجبة لشخص آخر';
+
+  @override
+  String get forDonorsText =>
+      'تنشر المخابز والمطاعم والمتاجر ما تبقى لديها في دقيقة، وتختار موعد استلامه.';
+
+  @override
+  String get forReceiversEyebrow => 'للمستلمين';
+
+  @override
+  String get forReceiversTitle => 'طعام جيد لمطبخك ولمجتمعك';
+
+  @override
+  String get forReceiversText =>
+      'ترى المطابخ المجتمعية والأسر الطعام الطازج القريب منها وتحجزه بكرامة.';
+
+  @override
+  String get ctaTitle => 'مستعد لإيقاف هدر الطعام؟';
+
+  @override
+  String get ctaText => 'انضم إلى من يشاركون فائض الطعام في أنحاء مصر.';
+
+  @override
+  String get photoCredits => 'حقوق الصور';
+
+  @override
+  String get creditsGenerated =>
+      'صور المخبز والطاهية والمطبخ المجتمعي صُنعت خصيصًا لتطبيق إنقاذ الطعام، ولا تُظهر أشخاصًا أو أماكن حقيقية.';
+
+  @override
+  String get creditsUnsplash =>
+      'باقي الصور من Unsplash، ويُسمح باستخدامها مجانًا وفق رخصة Unsplash (بعد تغيير حجمها).';
 }

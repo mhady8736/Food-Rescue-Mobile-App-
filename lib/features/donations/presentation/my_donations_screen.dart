@@ -8,6 +8,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/form_message.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../application/donation_providers.dart';
 import '../domain/donation.dart';
 import 'widgets/delete_donation.dart';
@@ -46,7 +47,7 @@ class MyDonationsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             children: [FormMessage(friendlyError(l10n, error))],
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const SkeletonList(),
         },
       ),
     );

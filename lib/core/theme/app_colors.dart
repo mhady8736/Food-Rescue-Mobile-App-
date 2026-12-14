@@ -25,7 +25,7 @@ abstract final class AppColors {
   // Text
   static const ink = Color(0xFF1A1C19); // main text
   static const muted = Color(0xFF414844); // secondary text
-  static const subtle = Color(0xFF717973); // hints, placeholders
+  static const subtle = Color(0xFF5F6661); // hints, placeholders (5.6:1 on cream, readable as small text)
 
   // Hairline borders: forest green at low opacity.
   static const outlineSoft = Color(0x141A4331); // 8%: cards

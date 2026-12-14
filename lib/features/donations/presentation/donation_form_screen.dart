@@ -298,7 +298,7 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
             : _removeOldPhoto
             ? const RemovedPhoto()
             : const KeepPhoto();
-        await repo.update(id, draft, change);
+        await repo.update(id, draft, change, previousFoodType: widget.original!.foodType);
         // 3. Only now delete the old photo: the document no longer points to it.
         if (change is! KeepPhoto && oldPhotoPath != uploadedPath) await photos.deleteQuietly(oldPhotoPath);
       } else {

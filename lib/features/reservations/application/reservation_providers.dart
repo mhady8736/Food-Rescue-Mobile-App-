@@ -14,12 +14,12 @@ final myReservationsProvider = StreamProvider<List<Reservation>>((ref) {
 });
 
 /// One reservation, live. null = it doesn't exist (or isn't mine: the rules refuse it).
-final reservationProvider = StreamProvider.family<Reservation?, String>(
+final reservationProvider = StreamProvider.autoDispose.family<Reservation?, String>(
   (ref, id) => ref.watch(reservationRepositoryProvider).watchOne(id),
 );
 
 /// The receiver's latest reservation on one donation, or null.
-final myReservationForDonationProvider = StreamProvider.family<Reservation?, String>((ref, donationId) {
+final myReservationForDonationProvider = StreamProvider.autoDispose.family<Reservation?, String>((ref, donationId) {
   final uid = ref.watch(sessionProvider.select((s) => s.authUser?.uid));
   if (uid == null) return Stream.value(null);
   return ref.watch(reservationRepositoryProvider).watchMineForDonation(uid, donationId).map((list) {
@@ -31,6 +31,6 @@ final myReservationForDonationProvider = StreamProvider.family<Reservation?, Str
 
 /// Someone's contact card on a reservation. Only watch the other side's card once
 /// [Reservation.phonesVisible] is true: before that the rules refuse it.
-final contactProvider = StreamProvider.family<ContactCard?, (String reservationId, String uid)>(
+final contactProvider = StreamProvider.autoDispose.family<ContactCard?, (String reservationId, String uid)>(
   (ref, key) => ref.watch(reservationRepositoryProvider).watchContact(key.$1, key.$2),
 );

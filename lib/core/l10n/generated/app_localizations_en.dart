@@ -1681,4 +1681,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donationAlreadyRemoved => 'This donation was already removed.';
+
+  @override
+  String get impactTitle => 'Our impact';
+
+  @override
+  String get impactIntro =>
+      'Every number here is counted from real activity in the app: no estimates.';
+
+  @override
+  String get kpiCompletedPickups => 'Completed pickups';
+
+  @override
+  String get kpiDonationsShared => 'Donations shared';
+
+  @override
+  String get kpiActiveDonors => 'Active donors';
+
+  @override
+  String get kpiActiveReceivers => 'Active receivers';
+
+  @override
+  String get rescuedTitle => 'Food rescued';
+
+  @override
+  String get rescuedText =>
+      'Each unit is counted on its own: we never add kilos to meals.';
+
+  @override
+  String get rescuedEmpty => 'No completed pickups yet.';
+
+  @override
+  String pickupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pickups',
+      one: '1 pickup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get foodTypesTitle => 'Donations by food type';
+
+  @override
+  String foodTypesSummary(String food, int count, int total) {
+    return '$food is shared the most: $count of $total donations.';
+  }
+
+  @override
+  String get foodTypesEmpty => 'No donations shared yet.';
+
+  @override
+  String perDayTitle(int days) {
+    return 'Pickups in the last $days days';
+  }
+
+  @override
+  String perDaySummary(int total, int days, String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total pickups',
+      one: '1 pickup',
+    );
+    return '$_temp0 in the last $days days. Busiest day: $date ($count).';
+  }
+
+  @override
+  String perDayNone(int days) {
+    return 'No pickups in the last $days days yet.';
+  }
+
+  @override
+  String get mapTitle => 'Where food was shared';
+
+  @override
+  String mapSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Donations were posted in $count areas.',
+      one: 'Donations were posted in 1 area.',
+    );
+    return '$_temp0 Each circle is an area of about 5 km, never an exact address.';
+  }
+
+  @override
+  String get mapEmpty => 'No donations posted yet.';
+
+  @override
+  String get impactFootnote =>
+      'Counted from real pickups and donations. No CO₂, money or meal estimates.';
+
+  @override
+  String get seeImpact => 'See our impact';
+
+  @override
+  String get seeImpactShort => 'Impact';
+
+  @override
+  String get impactCardText => 'Pickups, food rescued and where it happens.';
+
+  @override
+  String get heroPhotoLabel => 'A bakery with fresh bread';
+
+  @override
+  String get forDonorsEyebrow => 'For donors';
+
+  @override
+  String get forDonorsTitle => 'Turn surplus food into someone\'s meal';
+
+  @override
+  String get forDonorsText =>
+      'Bakeries, restaurants and shops post what is left in a minute, and choose when it can be picked up.';
+
+  @override
+  String get forReceiversEyebrow => 'For receivers';
+
+  @override
+  String get forReceiversTitle => 'Good food for your kitchen and community';
+
+  @override
+  String get forReceiversText =>
+      'Community kitchens and families see fresh food nearby and reserve it with dignity.';
+
+  @override
+  String get ctaTitle => 'Ready to stop food waste?';
+
+  @override
+  String get ctaText => 'Join the people sharing surplus food across Egypt.';
+
+  @override
+  String get photoCredits => 'Photo credits';
+
+  @override
+  String get creditsGenerated =>
+      'The bakery, chef and community kitchen photos were generated for Food Rescue. They do not show real people or places.';
+
+  @override
+  String get creditsUnsplash =>
+      'The other photos are from Unsplash, free to use under the Unsplash License (resized).';
 }

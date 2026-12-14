@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -8,7 +9,9 @@ import '../../../profile/presentation/widgets/donor_rating.dart';
 import '../../domain/donation.dart';
 import '../donation_labels.dart';
 
-/// The donation photo, or a soft placeholder with the food type's icon.
+/// The donation photo. Without one (or while it loads, or if it fails), the food type's
+/// stock photo, like the website. Photos are cached on the phone (cached_network_image)
+/// and decoded at the size they are shown, so long lists stay light on memory.
 class DonationImage extends StatelessWidget {
   DonationImage({super.key, required Donation donation, this.iconSize = 36})
     : imageUrl = donation.imageUrl,
@@ -19,36 +22,37 @@ class DonationImage extends StatelessWidget {
 
   final String? imageUrl;
   final FoodType foodType;
+
+  /// Kept for callers; the stock photos replaced the icon placeholder.
   final double iconSize;
+
+  /// The bundled photo for a food type (credits: assets/images/CREDITS.md).
+  static String stockPhoto(FoodType type) => 'assets/images/food/${type.wire}.webp';
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: AppColors.mint.withValues(alpha: 0.55),
-      child: Center(
-        child: Icon(iconFor(foodType), size: iconSize, color: AppColors.mintInk),
-      ),
-    );
-    final url = imageUrl;
-    if (url == null || url.isEmpty) return placeholder;
-
-    return Semantics(
-      image: true,
-      label: context.l10n.photoOf(context.l10n.foodType(foodType)),
-      child: Image.network(
-        url,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-        loadingBuilder: (context, child, progress) => progress == null
-            ? child
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  placeholder,
-                  const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                ],
-              ),
-      ),
+    final label = context.l10n.photoOf(context.l10n.foodType(foodType));
+    return LayoutBuilder(
+      builder: (context, box) {
+        final ratio = MediaQuery.devicePixelRatioOf(context);
+        final px = box.maxWidth.isFinite ? (box.maxWidth * ratio).round() : null;
+        final stock = Image.asset(stockPhoto(foodType), fit: BoxFit.cover, cacheWidth: px);
+        final url = imageUrl;
+        return Semantics(
+          image: true,
+          label: label,
+          child: url == null || url.isEmpty
+              ? stock
+              : CachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.cover,
+                  memCacheWidth: px,
+                  fadeInDuration: const Duration(milliseconds: 200),
+                  placeholder: (_, _) => stock,
+                  errorWidget: (_, _, _) => stock,
+                ),
+        );
+      },
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/form_message.dart';
 import '../../../shared/widgets/location_prompt.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../auth/application/session.dart';
@@ -90,7 +91,7 @@ class _ReceiverDashboardViewState extends ConsumerState<ReceiverDashboardView> {
         onRefresh: _refresh,
         children: const [
           SizedBox(height: 40),
-          Center(child: CircularProgressIndicator()),
+          SkeletonList(count: 3, padding: EdgeInsets.zero, shrinkWrap: true),
         ],
       );
     }
@@ -158,6 +159,7 @@ class _ReceiverDashboardViewState extends ConsumerState<ReceiverDashboardView> {
             ),
             const SizedBox(height: 12),
           ],
+        const ImpactLinkCard(),
       ],
     );
   }

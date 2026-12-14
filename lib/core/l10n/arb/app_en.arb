@@ -912,5 +912,97 @@
   },
   "removeDonationReserved": "It is reserved: the reservation will be cancelled and the receiver notified.",
   "donationRemovedToast": "Donation removed. The donor was notified.",
-  "donationAlreadyRemoved": "This donation was already removed."
+  "donationAlreadyRemoved": "This donation was already removed.",
+  "impactTitle": "Our impact",
+  "impactIntro": "Every number here is counted from real activity in the app: no estimates.",
+  "kpiCompletedPickups": "Completed pickups",
+  "kpiDonationsShared": "Donations shared",
+  "kpiActiveDonors": "Active donors",
+  "kpiActiveReceivers": "Active receivers",
+  "rescuedTitle": "Food rescued",
+  "rescuedText": "Each unit is counted on its own: we never add kilos to meals.",
+  "rescuedEmpty": "No completed pickups yet.",
+  "pickupsCount": "{count, plural, =1{1 pickup} other{{count} pickups}}",
+  "@pickupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodTypesTitle": "Donations by food type",
+  "foodTypesSummary": "{food} is shared the most: {count} of {total} donations.",
+  "@foodTypesSummary": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "foodTypesEmpty": "No donations shared yet.",
+  "perDayTitle": "Pickups in the last {days} days",
+  "@perDayTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "perDaySummary": "{total, plural, =1{1 pickup} other{{total} pickups}} in the last {days} days. Busiest day: {date} ({count}).",
+  "@perDaySummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "perDayNone": "No pickups in the last {days} days yet.",
+  "@perDayNone": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTitle": "Where food was shared",
+  "mapSummary": "{count, plural, =1{Donations were posted in 1 area.} other{Donations were posted in {count} areas.}} Each circle is an area of about 5 km, never an exact address.",
+  "@mapSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapEmpty": "No donations posted yet.",
+  "impactFootnote": "Counted from real pickups and donations. No CO₂, money or meal estimates.",
+  "seeImpact": "See our impact",
+  "seeImpactShort": "Impact",
+  "impactCardText": "Pickups, food rescued and where it happens.",
+  "heroPhotoLabel": "A bakery with fresh bread",
+  "forDonorsEyebrow": "For donors",
+  "forDonorsTitle": "Turn surplus food into someone's meal",
+  "forDonorsText": "Bakeries, restaurants and shops post what is left in a minute, and choose when it can be picked up.",
+  "forReceiversEyebrow": "For receivers",
+  "forReceiversTitle": "Good food for your kitchen and community",
+  "forReceiversText": "Community kitchens and families see fresh food nearby and reserve it with dignity.",
+  "ctaTitle": "Ready to stop food waste?",
+  "ctaText": "Join the people sharing surplus food across Egypt.",
+  "photoCredits": "Photo credits",
+  "creditsGenerated": "The bakery, chef and community kitchen photos were generated for Food Rescue. They do not show real people or places.",
+  "creditsUnsplash": "The other photos are from Unsplash, free to use under the Unsplash License (resized)."
 }
