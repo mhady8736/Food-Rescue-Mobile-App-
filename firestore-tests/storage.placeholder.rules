@@ -1,0 +1,9 @@
+rules_version = '2';
+// Placeholder so the test Storage emulator can start. The tests replace it with ../storage.rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

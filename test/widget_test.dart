@@ -5,6 +5,7 @@ import 'package:food_rescue/core/firebase/firebase_health.dart';
 import 'package:food_rescue/core/storage/shared_preferences_provider.dart';
 import 'package:food_rescue/features/auth/application/session.dart';
 import 'package:food_rescue/features/auth/domain/app_user.dart';
+import 'package:food_rescue/features/donations/application/donation_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +24,7 @@ Future<void> pumpApp(
         sessionProvider.overrideWithValue(session),
         myPrivateProfileProvider.overrideWith((ref) => Stream.value(null)),
         firestoreReachableProvider.overrideWith((ref) async => true),
+        myDonationsProvider.overrideWith((ref) => Stream.value(const [])),
       ],
       child: const FoodRescueApp(),
     ),
@@ -101,9 +103,10 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
       await tester.pumpAndSettle();
-      expect(find.text('Coming in the next step'), findsOneWidget);
+      expect(find.text("You haven't posted any donations yet"), findsOneWidget);
+      expect(find.text('Post your first donation'), findsOneWidget);
 
-      await tester.tap(find.text('Back to home'));
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
       expect(find.text('Hello, Mona'), findsOneWidget);
     });

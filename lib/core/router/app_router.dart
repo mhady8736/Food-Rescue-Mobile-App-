@@ -13,7 +13,8 @@ import '../../features/auth/presentation/suspended_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/browse/presentation/browse_screen.dart';
-import '../../features/donations/presentation/add_donation_screen.dart';
+import '../../features/donations/presentation/donation_details_screen.dart';
+import '../../features/donations/presentation/donation_form_screen.dart';
 import '../../features/donations/presentation/my_donations_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
@@ -54,7 +55,8 @@ String? guard(Session session, String location) {
     case SessionStage.ready:
       if (AppRoutes.gatePages.contains(location)) return AppRoutes.home;
       final role = session.user!.role;
-      if (role != UserRole.donor && AppRoutes.donorOnly.contains(location)) return AppRoutes.home;
+      final donorPage = AppRoutes.donorOnly.contains(location) || AppRoutes.isEditDonation(location);
+      if (role != UserRole.donor && donorPage) return AppRoutes.home;
       if (role == UserRole.donor && AppRoutes.receiverOnly.contains(location)) return AppRoutes.home;
       return null;
   }
@@ -83,7 +85,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.completeProfile, builder: (_, _) => const CompleteProfileScreen()),
       GoRoute(path: AppRoutes.verifyEmail, builder: (_, _) => const VerifyEmailScreen()),
       GoRoute(path: AppRoutes.suspended, builder: (_, _) => const SuspendedScreen()),
-      GoRoute(path: AppRoutes.addDonation, builder: (_, _) => const AddDonationScreen()),
+      // "/donations/new" must come before "/donations/:id", or "new" would be read as an id.
+      GoRoute(path: AppRoutes.addDonation, builder: (_, _) => const DonationFormScreen()),
+      GoRoute(
+        path: AppRoutes.donationDetails,
+        builder: (_, state) => DonationDetailsScreen(donationId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (_, state) => DonationFormScreen(donationId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
 
       // The main app: the pages below share the bottom navigation bar.
       ShellRoute(

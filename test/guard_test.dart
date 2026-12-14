@@ -54,4 +54,18 @@ void main() {
     expect(guard(ready(UserRole.receiver), AppRoutes.myDonations), AppRoutes.home);
     expect(guard(ready(UserRole.receiver), AppRoutes.addDonation), AppRoutes.home);
   });
+
+  test('donation pages: details for everyone signed in, edit for donors only', () {
+    final details = AppRoutes.donation('abc123');
+    final edit = AppRoutes.editDonation('abc123');
+    expect(details, '/donations/abc123');
+    expect(edit, '/donations/abc123/edit');
+
+    expect(guard(ready(UserRole.receiver), details), isNull);
+    expect(guard(ready(UserRole.donor), details), isNull);
+    expect(guard(ready(UserRole.donor), edit), isNull);
+    expect(guard(ready(UserRole.receiver), edit), AppRoutes.home);
+    expect(guard(ready(UserRole.admin), edit), AppRoutes.home);
+    expect(guard(const Session(SessionStage.signedOut), details), AppRoutes.welcome);
+  });
 }

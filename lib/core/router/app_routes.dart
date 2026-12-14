@@ -20,6 +20,17 @@ abstract final class AppRoutes {
 
   // Full-screen pages opened from the tabs
   static const addDonation = '/donations/new';
+  static const donationDetails = '/donations/:id';
+  static const donationEdit = '/donations/:id/edit';
+
+  /// Address of one donation, e.g. /donations/abc123.
+  static String donation(String id) => '/donations/$id';
+
+  /// Address of its edit page, e.g. /donations/abc123/edit.
+  static String editDonation(String id) => '/donations/$id/edit';
+
+  /// True for /donations/{id}/edit (donors only).
+  static bool isEditDonation(String location) => RegExp(r'^/donations/[^/]+/edit$').hasMatch(location);
 
   /// Pages anyone can see while logged out.
   static const loggedOutPages = {welcome, login, register, forgotPassword};

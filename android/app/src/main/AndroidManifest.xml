@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Needed by release builds to reach Firebase (debug builds also add it in src/debug). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Location: to sort food by distance and to place the pickup pin. Asked only when
+         needed, after our own explanation (askForLocation in the app). Never in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- No CAMERA permission on purpose: "Camera" opens the phone's own camera app, which
+         needs no permission. Declaring it would force an extra permission popup. -->
     <application
         android:label="Food Rescue"
         android:name="${applicationName}"
@@ -42,6 +48,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher: open Google Maps directions and the OpenStreetMap license page. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <!-- image_picker: the phone's camera app. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
         </intent>
     </queries>
 </manifest>

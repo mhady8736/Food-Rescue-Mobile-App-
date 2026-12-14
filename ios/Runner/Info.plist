@@ -71,5 +71,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Shown by iOS when the app first asks (donation photos and location). -->
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of the food you are donating.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of the food you are donating.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Show the food nearest to you first, and set the pickup point of your donation.</string>
 </dict>
 </plist>

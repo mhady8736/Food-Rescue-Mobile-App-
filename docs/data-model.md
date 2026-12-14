@@ -11,7 +11,7 @@ Source: the website's `prisma/schema.prisma` and its business rules (`src/lib/*.
 | Passwords, email codes, rate limits | Handled by **Firebase Auth**, so `passwordHash`, `EmailCode` and `RateLimitHit` disappear. | Auth already does sign-up, email verification and password reset. |
 | Email verification | Firebase's built-in verification link replaces the website's 6-digit code. Rules check `request.auth.token.email_verified`. | It's built in and free. Same rule as the website: unverified users can log in but can't donate, reserve or rate. |
 | Admins | A custom claim `admin: true` on the Auth account (set by a small admin script, or in the Emulator UI). | The rules can trust it. Users can't edit their own claims. |
-| Deleting | Nothing is deleted. Statuses are used instead (`suspended`, `removed`, `cancelled`). | Same as the website (it uses `onDelete: Restrict`). We keep history and avoid broken references. |
+| Deleting | Almost nothing is deleted. Statuses are used instead (`suspended`, `removed`, `cancelled`). Two exceptions: a donor may delete their own donation unless it is reserved (website rule, Step 5), and a recipient may delete their notifications. | Same as the website (it uses `onDelete: Restrict`). We keep history and avoid broken references. |
 | Server code | **No Cloud Functions for now.** The app writes related documents together in one transaction or batch, and the security rules check every write. | Cloud Functions need the paid Blaze plan. This way we stay on the free Spark plan. See section 9 for what waits for Functions. |
 | Times | Firestore `Timestamp`. `createdAt` is set with `FieldValue.serverTimestamp()`. | The phone's clock can be wrong. |
 | Private data | Data that only some people may see goes in **its own document** (rules can't hide single fields). | Firestore rules allow or deny whole documents. |
@@ -62,7 +62,7 @@ Only the owner (and admins) can read or write it.
 | `description` | string | 3–1000 chars. |
 | `quantity` | number | > 0 and ≤ 100000. |
 | `unit` | string | `meals`, `portions`, `kg`, `pieces`, `boxes`, `bags`, `liters`. |
-| `imagePath` | string? | Storage path, e.g. `donations/{donationId}/photo.jpg`. |
+| `imagePath` | string? | Storage path `donations/{donorId}/{donationId}/photo_{millis}.jpg`. The donor's uid in the path is how `storage.rules` knows the owner; a new name per upload means a photo is never overwritten. |
 | `imageUrl` | string? | Download URL of that photo (saved, so lists don't have to look it up). |
 | `expiryTime` | timestamp | Must be in the future when the donation is created. |
 | `pickupStart` | timestamp | Must be before `pickupEnd`. |
@@ -78,6 +78,11 @@ Only the owner (and admins) can read or write it.
 **Denormalized: `donorName`.** Every donation card shows the donor's name. Without this copy, every card would need a second read of the donor's profile. Names rarely change, so if one does we just accept older donations showing the old name.
 
 **`activeReservationId`.** Reserving is a transaction: read the donation, check it is `available`, not expired and has no active reservation, then set `status = reserved` and `activeReservationId` while creating the reservation. Two receivers can never get the same food.
+
+**The photo (Step 5).** Before upload, the phone shrinks it to at most 1600 px, turns it upright and removes all metadata (EXIF with the GPS location, camera, date), then saves it as JPEG, at most 5 MB (same limits as the website's `lib/uploads.ts`). Order of writes, so a failure never leaves a donation pointing at a missing file:
+- *add:* upload the photo → create the document (if that fails, delete the photo);
+- *replace / remove:* upload the new photo → update the document → delete the old photo;
+- *delete:* delete the document → delete its photo.
 
 **Expiry without a server.** The website has a job that marks old donations `expired`. We don't have one, so the app treats `status == available && expiryTime <= now` as expired. Queries always add `expiryTime > now`. The donor's app may also write `expired` when it sees one (optional).
 
@@ -187,7 +192,7 @@ Single-field indexes are automatic. These **composite** indexes go into `firesto
 | # | Collection | Fields | Used by |
 |---|---|---|---|
 | 1 | donations | `status` ↑, `expiryTime` ↑ | Browse / near you |
-| 2 | donations | `status` ↑, `foodType` ↑, `expiryTime` ↑ | Browse filtered by food type |
+| 2 | donations | `status` ↑, `foodType` ↑, `expiryTime` ↑ | Not needed for now: Browse filters the food type on the phone (Step 5). Add it if we move that filter into the query. |
 | 3 | donations | `donorId` ↑, `createdAt` ↓ | Donor's "My donations" |
 | 4 | reservations | `receiverId` ↑, `status` ↑, `reservedAt` ↓ | Receiver's active/past tabs (`status in [...]`) |
 | 5 | reservations | `donorId` ↑, `status` ↑, `reservedAt` ↓ | Donor's reservations tabs |
@@ -226,7 +231,7 @@ The emulators can also run Functions on this PC for free. Only the real deployme
 | `Review` (unique reservationId+reviewerId) | `reviews/{reservationId}` |
 | `Notification` (`message`, `params` JSON) | `notifications/{id}` (`params` map, text built on the phone) |
 | `EmailCode`, `RateLimitHit` | Not needed (Firebase Auth; App Check later) |
-| `onDelete: Restrict/Cascade` | No deletes: statuses only |
+| `onDelete: Restrict/Cascade` | Statuses instead of deletes; a donor may delete their own unreserved donation (and its photo) |
 
 ---
 
@@ -531,7 +536,7 @@ The real protection is that they can't be reserved.
 | 5 | Ratings through a batch validated by the rules (11.2). | **Yes.** |
 | 6 | Distance search: a normal query plus distance worked out on the phone (section 7). | **Yes.** |
 | 7 | Denormalized names (`donorName`, `receiverName`, `reviewerName`) can show an old name after a rename. | **Accept it.** |
-| 8 | No deletes, statuses only. The one exception is notifications, which the recipient may delete. | **Yes.** |
+| 8 | No deletes, statuses only. The one exception is notifications, which the recipient may delete. | **Yes.** *Changed in Step 5:* a donor may also delete their own donation unless it is reserved, like the website (`DELETE /api/donations/[id]`). Reservations keep their own snapshot of the donation, so history stays readable. |
 | 9 | Phone numbers shared through the `contacts` subcollection, only after confirmation. | **Yes.** |
 | 10 | The role is chosen at sign-up and never changes (same as the website). | **Yes.** |
 | 11 | Optional reserve throttle (1 minute between reservations) in the rules. | **Yes, but small:** add it with the reservation feature. |
@@ -541,7 +546,7 @@ The real protection is that they can't be reserved.
 
 ## 13. Photo uploads: Cloud Storage and the plan question
 
-**Now:** we develop with the **Storage emulator** (port 9199). It is free, needs no plan and runs on this PC. `storage.rules` is deny-all until the "add donation" feature.
+**Now:** we develop with the **Storage emulator** (port 9199). It is free, needs no plan and runs on this PC. `storage.rules` (Step 5) allows only donation photos: upload into your own folder `donations/{uid}/…` as a verified, active donor (read from Firestore), JPEG or WEBP, at most 5 MB, never overwriting; any signed-in user can view; only the owner deletes. Everything else is denied.
 
 **The real Firebase Storage needs the Blaze plan for our project.** Since October 2024, a project can only create its default Storage bucket while it is on Blaze. Our project `food-rescue-cd0ad` is new and has no bucket, so on Spark the console only offers "Upgrade". Also, since February 2026, Spark projects have lost access even to their old `*.appspot.com` buckets. (Source: Firebase FAQ, "Changes to Cloud Storage for Firebase announced Sept 2024".)
 

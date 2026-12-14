@@ -779,23 +779,101 @@ abstract class AppLocalizations {
   /// **'Choose donor or receiver.'**
   String get roleRequired;
 
-  /// No description provided for @kmAway.
+  /// No description provided for @foodTypeCookedMeals.
   ///
   /// In en, this message translates to:
-  /// **'{km} km'**
-  String kmAway(String km);
+  /// **'Cooked meals'**
+  String get foodTypeCookedMeals;
 
-  /// No description provided for @portionsCount.
+  /// No description provided for @foodTypeBakery.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 portion} other{{count} portions}}'**
-  String portionsCount(int count);
+  /// **'Bakery & bread'**
+  String get foodTypeBakery;
 
-  /// No description provided for @expiresInHours.
+  /// No description provided for @foodTypeFruitsVegetables.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Expires in 1 hr} other{Expires in {count} hrs}}'**
-  String expiresInHours(int count);
+  /// **'Fruits & vegetables'**
+  String get foodTypeFruitsVegetables;
+
+  /// No description provided for @foodTypeDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy'**
+  String get foodTypeDairy;
+
+  /// No description provided for @foodTypeMeatPoultry.
+  ///
+  /// In en, this message translates to:
+  /// **'Meat & poultry'**
+  String get foodTypeMeatPoultry;
+
+  /// No description provided for @foodTypeCannedGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Canned goods'**
+  String get foodTypeCannedGoods;
+
+  /// No description provided for @foodTypeDryGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry goods (rice, pasta…)'**
+  String get foodTypeDryGoods;
+
+  /// No description provided for @foodTypeBeverages.
+  ///
+  /// In en, this message translates to:
+  /// **'Beverages'**
+  String get foodTypeBeverages;
+
+  /// No description provided for @foodTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get foodTypeOther;
+
+  /// No description provided for @unitMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{meal} other{meals}}'**
+  String unitMeals(num count);
+
+  /// No description provided for @unitPortions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{portion} other{portions}}'**
+  String unitPortions(num count);
+
+  /// No description provided for @unitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{kg}}'**
+  String unitKg(num count);
+
+  /// No description provided for @unitPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{piece} other{pieces}}'**
+  String unitPieces(num count);
+
+  /// No description provided for @unitBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{box} other{boxes}}'**
+  String unitBoxes(num count);
+
+  /// No description provided for @unitBags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{bag} other{bags}}'**
+  String unitBags(num count);
+
+  /// No description provided for @unitLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{liter} other{liters}}'**
+  String unitLiters(num count);
 
   /// No description provided for @statusAvailable.
   ///
@@ -809,29 +887,791 @@ abstract class AppLocalizations {
   /// **'Reserved'**
   String get statusReserved;
 
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
   /// No description provided for @statusExpired.
   ///
   /// In en, this message translates to:
   /// **'Expired'**
   String get statusExpired;
 
-  /// No description provided for @foodTypeBakery.
+  /// No description provided for @statusRemoved.
   ///
   /// In en, this message translates to:
-  /// **'Bakery & bread'**
-  String get foodTypeBakery;
+  /// **'Removed'**
+  String get statusRemoved;
 
-  /// No description provided for @foodTypeCookedMeals.
+  /// No description provided for @expiresInHours.
   ///
   /// In en, this message translates to:
-  /// **'Cooked meals'**
-  String get foodTypeCookedMeals;
+  /// **'{count, plural, =1{Expires in 1 hr} other{Expires in {count} hrs}}'**
+  String expiresInHours(int count);
 
-  /// No description provided for @foodTypeFruitsVegetables.
+  /// No description provided for @expiresInDays.
   ///
   /// In en, this message translates to:
-  /// **'Fruits & vegetables'**
-  String get foodTypeFruitsVegetables;
+  /// **'{count, plural, =1{Expires in 1 day} other{Expires in {count} days}}'**
+  String expiresInDays(int count);
+
+  /// No description provided for @expiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in < 1 hr'**
+  String get expiresSoon;
+
+  /// No description provided for @timeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get timeExpired;
+
+  /// No description provided for @kmAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String kmAway(String km);
+
+  /// No description provided for @metersAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} m'**
+  String metersAway(int m);
+
+  /// No description provided for @donationNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a donation'**
+  String get donationNewTitle;
+
+  /// No description provided for @donationNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell receivers what you have and when they can pick it up.'**
+  String get donationNewSubtitle;
+
+  /// No description provided for @donationEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit donation'**
+  String get donationEditTitle;
+
+  /// No description provided for @fieldFoodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Food type'**
+  String get fieldFoodType;
+
+  /// No description provided for @fieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
+
+  /// No description provided for @descriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it, how is it packed, anything receivers should know?'**
+  String get descriptionPlaceholder;
+
+  /// No description provided for @sectionAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much?'**
+  String get sectionAmount;
+
+  /// No description provided for @fieldQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get fieldQuantity;
+
+  /// No description provided for @fieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get fieldUnit;
+
+  /// No description provided for @sectionWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get sectionWhen;
+
+  /// No description provided for @pickupFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup from'**
+  String get pickupFrom;
+
+  /// No description provided for @pickupUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup until'**
+  String get pickupUntil;
+
+  /// No description provided for @expiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Food expires at'**
+  String get expiresAt;
+
+  /// No description provided for @timeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup must end before (or when) the food expires.'**
+  String get timeHint;
+
+  /// No description provided for @chooseDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get chooseDateTime;
+
+  /// No description provided for @sectionWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get sectionWhere;
+
+  /// No description provided for @pickupAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup address'**
+  String get pickupAddress;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get useMyLocation;
+
+  /// No description provided for @gettingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your location…'**
+  String get gettingLocation;
+
+  /// No description provided for @locationAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location added.'**
+  String get locationAdded;
+
+  /// No description provided for @locationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Place the pin on the map instead.'**
+  String get locationFailed;
+
+  /// No description provided for @locationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the pickup location: use the button or tap the map.'**
+  String get locationRequired;
+
+  /// No description provided for @mapPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to set the location, or drag the pin to move it.'**
+  String get mapPickHint;
+
+  /// No description provided for @sectionPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get sectionPhoto;
+
+  /// No description provided for @photoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One photo, up to 5 MB. We make it smaller and remove its location data before uploading.'**
+  String get photoHint;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @replacePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photo'**
+  String get replacePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @keepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the photo'**
+  String get keepPhoto;
+
+  /// No description provided for @noPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo yet'**
+  String get noPhoto;
+
+  /// No description provided for @photoWillBeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo will be removed when you save.'**
+  String get photoWillBeRemoved;
+
+  /// No description provided for @preparingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the photo…'**
+  String get preparingPhoto;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo… {percent}%'**
+  String uploadingPhoto(int percent);
+
+  /// No description provided for @fieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for the receiver (optional)'**
+  String get fieldNotes;
+
+  /// No description provided for @notesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ask for Ahmed at the back door.'**
+  String get notesPlaceholder;
+
+  /// No description provided for @publishDonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish donation'**
+  String get publishDonation;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @fixFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fix the highlighted fields.'**
+  String get fixFields;
+
+  /// No description provided for @donationPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation published.'**
+  String get donationPublished;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get changesSaved;
+
+  /// No description provided for @notEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation is {status} and can no longer be edited.'**
+  String notEditable(String status);
+
+  /// No description provided for @onlyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the donor who posted this donation can edit it.'**
+  String get onlyOwner;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @foodTypeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a food type from the list.'**
+  String get foodTypeInvalid;
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get descriptionRequired;
+
+  /// No description provided for @descriptionMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at least 3 characters.'**
+  String get descriptionMin;
+
+  /// No description provided for @descriptionMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is too long (max 1000 characters).'**
+  String get descriptionMax;
+
+  /// No description provided for @quantityNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be a number.'**
+  String get quantityNumber;
+
+  /// No description provided for @quantityPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be greater than 0.'**
+  String get quantityPositive;
+
+  /// No description provided for @quantityMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity is too large.'**
+  String get quantityMax;
+
+  /// No description provided for @unitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a unit from the list.'**
+  String get unitInvalid;
+
+  /// No description provided for @addressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Address is required.'**
+  String get addressRequired;
+
+  /// No description provided for @addressMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Address is too long.'**
+  String get addressMax;
+
+  /// No description provided for @notesMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are too long (max 500 characters).'**
+  String get notesMax;
+
+  /// No description provided for @dateTimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time.'**
+  String get dateTimeRequired;
+
+  /// No description provided for @expiryFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry time must be in the future.'**
+  String get expiryFuture;
+
+  /// No description provided for @pickupEndAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup end must be after pickup start.'**
+  String get pickupEndAfterStart;
+
+  /// No description provided for @pickupBeforeExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup must end before (or when) the food expires.'**
+  String get pickupBeforeExpiry;
+
+  /// No description provided for @photoTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too large. The maximum is {mb} MB.'**
+  String photoTooBig(int mb);
+
+  /// No description provided for @photoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file couldn\'t be read as a photo. Try another one.'**
+  String get photoUnreadable;
+
+  /// No description provided for @photoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the camera or gallery. Please try again.'**
+  String get photoPickFailed;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off for Food Rescue. You can turn it on in Settings, or choose a photo from the gallery.'**
+  String get cameraDenied;
+
+  /// No description provided for @photoNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other changes were saved, but the photo was not: {error}'**
+  String photoNotSaved(String error);
+
+  /// No description provided for @errorDonationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation not found.'**
+  String get errorDonationNotFound;
+
+  /// No description provided for @errorDonationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation was just changed. Refresh and try again.'**
+  String get errorDonationChanged;
+
+  /// No description provided for @errorReservedNoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'This donation is reserved and can\'t be deleted.'**
+  String get errorReservedNoDelete;
+
+  /// No description provided for @browseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surplus food near you, ready to be picked up.'**
+  String get browseSubtitle;
+
+  /// No description provided for @searchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search food, description or area…'**
+  String get searchPlaceholder;
+
+  /// No description provided for @allFoodTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All food types'**
+  String get allFoodTypes;
+
+  /// No description provided for @maxDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum distance'**
+  String get maxDistanceLabel;
+
+  /// No description provided for @anyDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Any distance'**
+  String get anyDistance;
+
+  /// No description provided for @withinKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Within {km} km'**
+  String withinKm(int km);
+
+  /// No description provided for @sortedByDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by distance from you'**
+  String get sortedByDistance;
+
+  /// No description provided for @sortedBySoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by: expiring soonest'**
+  String get sortedBySoonest;
+
+  /// No description provided for @browseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 donation available} other{{count} donations available}}'**
+  String browseCount(int count);
+
+  /// No description provided for @emptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No food available right now'**
+  String get emptyTitle;
+
+  /// No description provided for @emptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back soon: new donations are posted every day.'**
+  String get emptyText;
+
+  /// No description provided for @emptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No food matches your filters'**
+  String get emptyFilteredTitle;
+
+  /// No description provided for @emptyFilteredText.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different food type, a wider distance, or clear the search.'**
+  String get emptyFilteredText;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @viewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// No description provided for @viewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get viewMap;
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filtersTitle;
+
+  /// No description provided for @locationOffBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to see the nearest food first and filter by distance.'**
+  String get locationOffBanner;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap contributors'**
+  String get mapAttribution;
+
+  /// No description provided for @youAreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get youAreHere;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get viewDetails;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen location'**
+  String get pinLabel;
+
+  /// No description provided for @donationDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation'**
+  String get donationDetailsTitle;
+
+  /// No description provided for @donatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Donated by'**
+  String get donatedBy;
+
+  /// No description provided for @reviewsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{★ {rating} (1 review)} other{★ {rating} ({count} reviews)}}'**
+  String reviewsSummary(int count, String rating);
+
+  /// No description provided for @noReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviews;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About this food'**
+  String get aboutTitle;
+
+  /// No description provided for @pickupWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup window'**
+  String get pickupWindow;
+
+  /// No description provided for @expiresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get expiresLabel;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLabel;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from the donor'**
+  String get notesTitle;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup location'**
+  String get locationTitle;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get getDirections;
+
+  /// No description provided for @reserveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve now'**
+  String get reserveNow;
+
+  /// No description provided for @reserveComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserving opens in the next update.'**
+  String get reserveComingSoon;
+
+  /// No description provided for @postedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get postedLabel;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get deleting;
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this donation? This can\'t be undone.'**
+  String get deleteConfirm;
+
+  /// No description provided for @donationDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation deleted.'**
+  String get donationDeleted;
+
+  /// No description provided for @reservedCantChange.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s reserved, so it can\'t be edited or deleted.'**
+  String get reservedCantChange;
+
+  /// No description provided for @mapsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the maps app.'**
+  String get mapsOpenFailed;
+
+  /// No description provided for @photoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {food}'**
+  String photoOf(String food);
+
+  /// No description provided for @myDonationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t posted any donations yet'**
+  String get myDonationsEmptyTitle;
+
+  /// No description provided for @myDonationsEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Have surplus food today? Post it and receivers nearby can reserve it.'**
+  String get myDonationsEmptyText;
+
+  /// No description provided for @postFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your first donation'**
+  String get postFirst;
+
+  /// No description provided for @locationWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your location?'**
+  String get locationWhyTitle;
+
+  /// No description provided for @locationWhyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Food Rescue uses your location only on this phone: to show the nearest food first, and to place the pickup pin. You can always set the place on the map yourself.'**
+  String get locationWhyText;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @locationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is off for Food Rescue. You can turn it on in Settings.'**
+  String get locationDeniedForever;
+
+  /// No description provided for @locationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s location (GPS) is off. Turn it on and try again.'**
+  String get locationServiceOff;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,114 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/firebase/firebase_providers.dart';
+import '../domain/donation.dart';
+
+/// Reads and writes `donations/{id}`. The rules in firestore.rules decide what is
+/// allowed; the app only repeats the checks to show friendly messages.
+class DonationRepository {
+  DonationRepository(this._db);
+
+  final FirebaseFirestore _db;
+
+  /// Same timeout as the profile writes: the emulator or a bad network should not
+  /// leave a spinner forever.
+  static const writeTimeout = Duration(seconds: 15);
+
+  /// The browse list can't be bigger than this (docs/data-model.md, section 7).
+  static const browseLimit = 300;
+
+  CollectionReference<Map<String, dynamic>> get _col => _db.collection('donations');
+
+  /// A new id, made on the phone. The photo is uploaded under this id before the
+  /// document exists.
+  String newId() => _col.doc().id;
+
+  static List<Donation> _parse(QuerySnapshot<Map<String, dynamic>> snap) => [
+    for (final doc in snap.docs) ?Donation.fromMap(doc.id, doc.data()),
+  ];
+
+  /// Available and not yet expired, soonest to expire first (index: status + expiryTime).
+  /// `now` is fixed when the screen loads; cards also check the clock themselves.
+  Future<List<Donation>> fetchAvailable(DateTime now) async {
+    final snap = await _col
+        .where('status', isEqualTo: DonationStatus.available.name)
+        .where('expiryTime', isGreaterThan: Timestamp.fromDate(now))
+        .orderBy('expiryTime')
+        .limit(browseLimit)
+        .get();
+    return _parse(snap);
+  }
+
+  /// The donor's own donations, newest first (index: donorId + createdAt desc).
+  Stream<List<Donation>> watchMine(String donorId) => _col
+      .where('donorId', isEqualTo: donorId)
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map(_parse);
+
+  Stream<Donation?> watchOne(String id) => _col.doc(id).snapshots().map(
+    (doc) => doc.exists ? Donation.fromMap(doc.id, doc.data()!) : null,
+  );
+
+  Future<void> create({
+    required String id,
+    required String donorId,
+    required String donorName,
+    required DonationDraft draft,
+    String? imagePath,
+    String? imageUrl,
+  }) {
+    return _col.doc(id).set({
+      'donorId': donorId,
+      'donorName': donorName,
+      ...draft.toEditableFields(),
+      'imagePath': ?imagePath,
+      'imageUrl': ?imageUrl,
+      'status': DonationStatus.available.name,
+      'activeReservationId': null,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }).timeout(writeTimeout);
+  }
+
+  /// Saves the form. [photo] decides what happens to the photo fields:
+  /// keep them, set new ones, or clear them.
+  Future<void> update(String id, DonationDraft draft, PhotoChange photo) {
+    return _col.doc(id).update({
+      ...draft.toEditableFields(),
+      ...switch (photo) {
+        KeepPhoto() => const <String, Object?>{},
+        NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
+        RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
+      },
+      'updatedAt': FieldValue.serverTimestamp(),
+    }).timeout(writeTimeout);
+  }
+
+  Future<void> delete(String id) => _col.doc(id).delete().timeout(writeTimeout);
+}
+
+/// What an edit does to the photo.
+sealed class PhotoChange {
+  const PhotoChange();
+}
+
+class KeepPhoto extends PhotoChange {
+  const KeepPhoto();
+}
+
+class NewPhoto extends PhotoChange {
+  const NewPhoto(this.path, this.url);
+
+  final String path;
+  final String url;
+}
+
+class RemovedPhoto extends PhotoChange {
+  const RemovedPhoto();
+}
+
+final donationRepositoryProvider = Provider<DonationRepository>(
+  (ref) => DonationRepository(ref.watch(firestoreProvider)),
+);

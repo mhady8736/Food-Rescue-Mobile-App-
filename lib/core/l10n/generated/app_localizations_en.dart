@@ -381,20 +381,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleRequired => 'Choose donor or receiver.';
 
   @override
-  String kmAway(String km) {
-    return '$km km';
-  }
+  String get foodTypeCookedMeals => 'Cooked meals';
 
   @override
-  String portionsCount(int count) {
+  String get foodTypeBakery => 'Bakery & bread';
+
+  @override
+  String get foodTypeFruitsVegetables => 'Fruits & vegetables';
+
+  @override
+  String get foodTypeDairy => 'Dairy';
+
+  @override
+  String get foodTypeMeatPoultry => 'Meat & poultry';
+
+  @override
+  String get foodTypeCannedGoods => 'Canned goods';
+
+  @override
+  String get foodTypeDryGoods => 'Dry goods (rice, pasta…)';
+
+  @override
+  String get foodTypeBeverages => 'Beverages';
+
+  @override
+  String get foodTypeOther => 'Other';
+
+  @override
+  String unitMeals(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count portions',
-      one: '1 portion',
+      other: 'meals',
+      one: 'meal',
     );
     return '$_temp0';
   }
+
+  @override
+  String unitPortions(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'portions',
+      one: 'portion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitKg(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPieces(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pieces',
+      one: 'piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitBoxes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'boxes',
+      one: 'box',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitBags(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bags',
+      one: 'bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitLiters(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'liters',
+      one: 'liter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusAvailable => 'Available';
+
+  @override
+  String get statusReserved => 'Reserved';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get statusRemoved => 'Removed';
 
   @override
   String expiresInHours(int count) {
@@ -408,20 +510,444 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusAvailable => 'Available';
+  String expiresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expires in $count days',
+      one: 'Expires in 1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statusReserved => 'Reserved';
+  String get expiresSoon => 'Expires in < 1 hr';
 
   @override
-  String get statusExpired => 'Expired';
+  String get timeExpired => 'Expired';
 
   @override
-  String get foodTypeBakery => 'Bakery & bread';
+  String kmAway(String km) {
+    return '$km km';
+  }
 
   @override
-  String get foodTypeCookedMeals => 'Cooked meals';
+  String metersAway(int m) {
+    return '$m m';
+  }
 
   @override
-  String get foodTypeFruitsVegetables => 'Fruits & vegetables';
+  String get donationNewTitle => 'Add a donation';
+
+  @override
+  String get donationNewSubtitle =>
+      'Tell receivers what you have and when they can pick it up.';
+
+  @override
+  String get donationEditTitle => 'Edit donation';
+
+  @override
+  String get fieldFoodType => 'Food type';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get descriptionPlaceholder =>
+      'What is it, how is it packed, anything receivers should know?';
+
+  @override
+  String get sectionAmount => 'How much?';
+
+  @override
+  String get fieldQuantity => 'Quantity';
+
+  @override
+  String get fieldUnit => 'Unit';
+
+  @override
+  String get sectionWhen => 'When';
+
+  @override
+  String get pickupFrom => 'Pickup from';
+
+  @override
+  String get pickupUntil => 'Pickup until';
+
+  @override
+  String get expiresAt => 'Food expires at';
+
+  @override
+  String get timeHint => 'Pickup must end before (or when) the food expires.';
+
+  @override
+  String get chooseDateTime => 'Choose date and time';
+
+  @override
+  String get sectionWhere => 'Where';
+
+  @override
+  String get pickupAddress => 'Pickup address';
+
+  @override
+  String get useMyLocation => 'Use my current location';
+
+  @override
+  String get gettingLocation => 'Getting your location…';
+
+  @override
+  String get locationAdded => 'Location added.';
+
+  @override
+  String get locationFailed =>
+      'Couldn\'t get your location. Place the pin on the map instead.';
+
+  @override
+  String get locationRequired =>
+      'Add the pickup location: use the button or tap the map.';
+
+  @override
+  String get mapPickHint =>
+      'Tap the map to set the location, or drag the pin to move it.';
+
+  @override
+  String get sectionPhoto => 'Photo (optional)';
+
+  @override
+  String get photoHint =>
+      'One photo, up to 5 MB. We make it smaller and remove its location data before uploading.';
+
+  @override
+  String get takePhoto => 'Camera';
+
+  @override
+  String get chooseFromGallery => 'Gallery';
+
+  @override
+  String get replacePhoto => 'Replace photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get keepPhoto => 'Keep the photo';
+
+  @override
+  String get noPhoto => 'No photo yet';
+
+  @override
+  String get photoWillBeRemoved => 'The photo will be removed when you save.';
+
+  @override
+  String get preparingPhoto => 'Preparing the photo…';
+
+  @override
+  String uploadingPhoto(int percent) {
+    return 'Uploading photo… $percent%';
+  }
+
+  @override
+  String get fieldNotes => 'Notes for the receiver (optional)';
+
+  @override
+  String get notesPlaceholder => 'e.g. Ask for Ahmed at the back door.';
+
+  @override
+  String get publishDonation => 'Publish donation';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get fixFields => 'Please fix the highlighted fields.';
+
+  @override
+  String get donationPublished => 'Donation published.';
+
+  @override
+  String get changesSaved => 'Changes saved.';
+
+  @override
+  String notEditable(String status) {
+    return 'This donation is $status and can no longer be edited.';
+  }
+
+  @override
+  String get onlyOwner =>
+      'Only the donor who posted this donation can edit it.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get foodTypeInvalid => 'Choose a food type from the list.';
+
+  @override
+  String get descriptionRequired => 'Description is required.';
+
+  @override
+  String get descriptionMin => 'Description must be at least 3 characters.';
+
+  @override
+  String get descriptionMax => 'Description is too long (max 1000 characters).';
+
+  @override
+  String get quantityNumber => 'Quantity must be a number.';
+
+  @override
+  String get quantityPositive => 'Quantity must be greater than 0.';
+
+  @override
+  String get quantityMax => 'Quantity is too large.';
+
+  @override
+  String get unitInvalid => 'Choose a unit from the list.';
+
+  @override
+  String get addressRequired => 'Address is required.';
+
+  @override
+  String get addressMax => 'Address is too long.';
+
+  @override
+  String get notesMax => 'Notes are too long (max 500 characters).';
+
+  @override
+  String get dateTimeRequired => 'Choose a date and time.';
+
+  @override
+  String get expiryFuture => 'Expiry time must be in the future.';
+
+  @override
+  String get pickupEndAfterStart => 'Pickup end must be after pickup start.';
+
+  @override
+  String get pickupBeforeExpiry =>
+      'Pickup must end before (or when) the food expires.';
+
+  @override
+  String photoTooBig(int mb) {
+    return 'The photo is too large. The maximum is $mb MB.';
+  }
+
+  @override
+  String get photoUnreadable =>
+      'This file couldn\'t be read as a photo. Try another one.';
+
+  @override
+  String get photoPickFailed =>
+      'Couldn\'t open the camera or gallery. Please try again.';
+
+  @override
+  String get cameraDenied =>
+      'Camera access is off for Food Rescue. You can turn it on in Settings, or choose a photo from the gallery.';
+
+  @override
+  String photoNotSaved(String error) {
+    return 'Your other changes were saved, but the photo was not: $error';
+  }
+
+  @override
+  String get errorDonationNotFound => 'Donation not found.';
+
+  @override
+  String get errorDonationChanged =>
+      'This donation was just changed. Refresh and try again.';
+
+  @override
+  String get errorReservedNoDelete =>
+      'This donation is reserved and can\'t be deleted.';
+
+  @override
+  String get browseSubtitle => 'Surplus food near you, ready to be picked up.';
+
+  @override
+  String get searchPlaceholder => 'Search food, description or area…';
+
+  @override
+  String get allFoodTypes => 'All food types';
+
+  @override
+  String get maxDistanceLabel => 'Maximum distance';
+
+  @override
+  String get anyDistance => 'Any distance';
+
+  @override
+  String withinKm(int km) {
+    return 'Within $km km';
+  }
+
+  @override
+  String get sortedByDistance => 'Sorted by distance from you';
+
+  @override
+  String get sortedBySoonest => 'Sorted by: expiring soonest';
+
+  @override
+  String browseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count donations available',
+      one: '1 donation available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyTitle => 'No food available right now';
+
+  @override
+  String get emptyText =>
+      'Check back soon: new donations are posted every day.';
+
+  @override
+  String get emptyFilteredTitle => 'No food matches your filters';
+
+  @override
+  String get emptyFilteredText =>
+      'Try a different food type, a wider distance, or clear the search.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get viewMap => 'Map';
+
+  @override
+  String get filtersTitle => 'Filters';
+
+  @override
+  String get locationOffBanner =>
+      'Turn on location to see the nearest food first and filter by distance.';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap contributors';
+
+  @override
+  String get youAreHere => 'You are here';
+
+  @override
+  String get viewDetails => 'View details';
+
+  @override
+  String get pinLabel => 'Chosen location';
+
+  @override
+  String get donationDetailsTitle => 'Donation';
+
+  @override
+  String get donatedBy => 'Donated by';
+
+  @override
+  String reviewsSummary(int count, String rating) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '★ $rating ($count reviews)',
+      one: '★ $rating (1 review)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noReviews => 'No reviews yet';
+
+  @override
+  String get aboutTitle => 'About this food';
+
+  @override
+  String get pickupWindow => 'Pickup window';
+
+  @override
+  String get expiresLabel => 'Expires';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get notesTitle => 'Notes from the donor';
+
+  @override
+  String get locationTitle => 'Pickup location';
+
+  @override
+  String get getDirections => 'Get directions';
+
+  @override
+  String get reserveNow => 'Reserve now';
+
+  @override
+  String get reserveComingSoon => 'Reserving opens in the next update.';
+
+  @override
+  String get postedLabel => 'Posted';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleting => 'Deleting…';
+
+  @override
+  String get deleteConfirm => 'Delete this donation? This can\'t be undone.';
+
+  @override
+  String get donationDeleted => 'Donation deleted.';
+
+  @override
+  String get reservedCantChange =>
+      'It\'s reserved, so it can\'t be edited or deleted.';
+
+  @override
+  String get mapsOpenFailed => 'Couldn\'t open the maps app.';
+
+  @override
+  String photoOf(String food) {
+    return 'Photo of $food';
+  }
+
+  @override
+  String get myDonationsEmptyTitle => 'You haven\'t posted any donations yet';
+
+  @override
+  String get myDonationsEmptyText =>
+      'Have surplus food today? Post it and receivers nearby can reserve it.';
+
+  @override
+  String get postFirst => 'Post your first donation';
+
+  @override
+  String get locationWhyTitle => 'Use your location?';
+
+  @override
+  String get locationWhyText =>
+      'Food Rescue uses your location only on this phone: to show the nearest food first, and to place the pickup pin. You can always set the place on the map yourself.';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get locationDeniedForever =>
+      'Location access is off for Food Rescue. You can turn it on in Settings.';
+
+  @override
+  String get locationServiceOff =>
+      'Your phone\'s location (GPS) is off. Turn it on and try again.';
+
+  @override
+  String get openSettings => 'Open settings';
 }

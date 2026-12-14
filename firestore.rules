@@ -45,6 +45,20 @@ service cloud.firestore {
       return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= max);
     }
 
+    // Email confirmed (Firebase Auth sets this; Google accounts are confirmed already).
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    // The caller's public profile. Read on every write, so a suspension works at once.
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActive() {
+      return me().status == 'active';
+    }
+
     // ---------- users/{uid}: public profile (sections 2 and 11.1) ----------
 
     match /users/{uid} {
@@ -78,6 +92,91 @@ service cloud.firestore {
         allow create, update: if isOwner(uid) && docId == 'profile' && validPrivateProfile();
         allow delete: if false;
       }
+    }
+
+    // ---------- donations/{donationId} (sections 3, 11.4 and 11.5) ----------
+    // Same business rules as the website (lib/donation-rules.ts and the API routes):
+    // * only verified, active donors create, and only for themselves;
+    // * the owner edits only while it is available (not reserved, not expired);
+    // * the owner deletes unless it is reserved;
+    // * every time is checked against the server clock (request.time).
+
+    match /donations/{donationId} {
+      allow read: if signedIn();
+
+      allow create: if verified() && isActive() && me().role == 'donor'
+        && hasFields(
+             ['donorId', 'donorName', 'foodType', 'description', 'quantity', 'unit',
+              'expiryTime', 'pickupStart', 'pickupEnd', 'address', 'location', 'geohash',
+              'status', 'activeReservationId', 'createdAt', 'updatedAt'],
+             ['imagePath', 'imageUrl', 'notes'])
+        && incoming().donorId == request.auth.uid
+        && incoming().donorName == me().name
+        && incoming().status == 'available'
+        && incoming().activeReservationId == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && validDonationContent(donationId);
+
+      allow update: if isOwner(resource.data.donorId) && verified() && isActive() && (
+          // 1. Edit: only while available and not reserved. Who, status and dates of
+          //    creation are locked; the content is checked again like on create.
+          (resource.data.status == 'available'
+            && resource.data.activeReservationId == null
+            && resource.data.expiryTime > request.time
+            && onlyChanges(['foodType', 'description', 'quantity', 'unit', 'expiryTime',
+                            'pickupStart', 'pickupEnd', 'address', 'location', 'geohash',
+                            'imagePath', 'imageUrl', 'notes', 'updatedAt'])
+            && incoming().keys().hasOnly(resource.data.keys().concat(['imagePath', 'imageUrl', 'notes']))
+            && incoming().updatedAt == request.time
+            && validDonationContent(donationId))
+          // 2. Tidy-up (11.5): mark an available donation `expired` once its time has passed.
+       || (resource.data.status == 'available'
+            && resource.data.activeReservationId == null
+            && resource.data.expiryTime <= request.time
+            && onlyChanges(['status', 'updatedAt'])
+            && incoming().status == 'expired'
+            && incoming().updatedAt == request.time)
+          // 3. Reserve / confirm / complete / cancel come with reservations (11.4).
+      );
+
+      // Website rule: never while reserved (or with an active reservation).
+      allow delete: if isOwner(resource.data.donorId)
+        && resource.data.status in ['available', 'expired', 'completed']
+        && resource.data.activeReservationId == null;
+    }
+
+    // The fields a donor types, checked on create and on every edit.
+    function validDonationContent(donationId) {
+      let d = incoming();
+      return d.foodType in ['cooked_meals', 'bakery', 'fruits_vegetables', 'dairy', 'meat_poultry',
+                            'canned_goods', 'dry_goods', 'beverages', 'other']
+        && d.unit in ['meals', 'portions', 'kg', 'pieces', 'boxes', 'bags', 'liters']
+        && d.description is string
+        && d.description.trim().size() >= 3 && d.description.size() <= 1000
+        && d.quantity is number && d.quantity > 0 && d.quantity <= 100000
+        && d.address is string
+        && d.address.trim().size() >= 3 && d.address.size() <= 300
+        && optionalText(d, 'notes', 500)
+        && d.location is latlng
+        && d.geohash is string && d.geohash.size() >= 1 && d.geohash.size() <= 12
+        // The time rules: expiry in the future, pickup start < pickup end <= expiry.
+        && d.expiryTime is timestamp && d.pickupStart is timestamp && d.pickupEnd is timestamp
+        && d.expiryTime > request.time
+        && d.pickupStart < d.pickupEnd
+        && d.pickupEnd <= d.expiryTime
+        && validDonationPhoto(d, donationId);
+    }
+
+    // The photo: none, or both fields, pointing at the donor's own folder for this donation.
+    function validDonationPhoto(d, donationId) {
+      let hasPath = 'imagePath' in d && d.imagePath != null;
+      let hasUrl  = 'imageUrl' in d && d.imageUrl != null;
+      return (!hasPath && !hasUrl)
+        || (hasPath && hasUrl
+            && d.imagePath is string && d.imageUrl is string
+            && d.imageUrl.size() <= 2000
+            && d.imagePath.matches('donations/' + d.donorId + '/' + donationId + '/photo_[0-9]+[.]jpg'));
     }
 
     function validPrivateProfile() {
