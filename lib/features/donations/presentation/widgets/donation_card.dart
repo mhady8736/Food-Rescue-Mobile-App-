@@ -13,18 +13,15 @@ import '../donation_labels.dart';
 /// stock photo, like the website. Photos are cached on the phone (cached_network_image)
 /// and decoded at the size they are shown, so long lists stay light on memory.
 class DonationImage extends StatelessWidget {
-  DonationImage({super.key, required Donation donation, this.iconSize = 36})
+  DonationImage({super.key, required Donation donation})
     : imageUrl = donation.imageUrl,
       foodType = donation.foodType;
 
   /// For places that only have the photo link and the food type (a reservation's snapshot).
-  const DonationImage.of({super.key, required this.imageUrl, required this.foodType, this.iconSize = 36});
+  const DonationImage.of({super.key, required this.imageUrl, required this.foodType});
 
   final String? imageUrl;
   final FoodType foodType;
-
-  /// Kept for callers; the stock photos replaced the icon placeholder.
-  final double iconSize;
 
   /// The bundled photo for a food type (credits: assets/images/CREDITS.md).
   static String stockPhoto(FoodType type) => 'assets/images/food/${type.wire}.webp';
@@ -161,6 +158,7 @@ class DonationCard extends StatelessWidget {
   }
 }
 
+/// A small icon with one short text (distance, quantity, expiry).
 class _Fact extends StatelessWidget {
   const _Fact(this.icon, this.label, {this.color = AppColors.muted});
 

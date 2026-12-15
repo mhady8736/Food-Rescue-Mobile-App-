@@ -1,3 +1,5 @@
+// Reservation steps, what each side may do, and the timeline.
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/errors/error_messages.dart';

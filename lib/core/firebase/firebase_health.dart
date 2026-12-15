@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Development check: can the app reach Firestore (the emulator in debug builds)?
 ///
-/// It asks the server for a document. Our rules deny everything for now, so the answer
-/// "permission-denied" is good news: the server is there and answered.
+/// It asks the server for a document. The rules have no block for `_health`, so the
+/// answer is "permission-denied". That is good news: the server is there and answered.
 final firestoreReachableProvider = FutureProvider<bool>((ref) async {
   try {
     await FirebaseFirestore.instance

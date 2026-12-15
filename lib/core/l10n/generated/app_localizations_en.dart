@@ -273,13 +273,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTitle => 'Your profile';
 
   @override
-  String get comingSoonTitle => 'Coming in the next step';
-
-  @override
-  String get comingSoonText =>
-      'We\'re building this page. It will be ready in one of the next steps.';
-
-  @override
   String get profileName => 'Name';
 
   @override
@@ -754,23 +747,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera access is off for Food Rescue. You can turn it on in Settings, or choose a photo from the gallery.';
 
   @override
-  String photoNotSaved(String error) {
-    return 'Your other changes were saved, but the photo was not: $error';
-  }
-
-  @override
   String get errorDonationNotFound => 'Donation not found.';
-
-  @override
-  String get errorDonationChanged =>
-      'This donation was just changed. Refresh and try again.';
-
-  @override
-  String get errorReservedNoDelete =>
-      'This donation is reserved and can\'t be deleted.';
-
-  @override
-  String get browseSubtitle => 'Surplus food near you, ready to be picked up.';
 
   @override
   String get searchPlaceholder => 'Search food, description or area…';
@@ -828,9 +805,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewMap => 'Map';
-
-  @override
-  String get filtersTitle => 'Filters';
 
   @override
   String get locationOffBanner =>
@@ -980,9 +954,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You picked this up. Thank you for rescuing food!';
 
   @override
-  String get cancelledText => 'This reservation was cancelled.';
-
-  @override
   String get goToReservations => 'Open in Reservations';
 
   @override
@@ -997,9 +968,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageInReservations => 'Manage in Reservations';
-
-  @override
-  String get verifyToReserve => 'Confirm your email to reserve food.';
 
   @override
   String get tabActive => 'Active';
@@ -1085,9 +1053,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupLabel => 'Pickup';
-
-  @override
-  String get phoneTitle => 'Phone';
 
   @override
   String get phoneAfterConfirm => 'Phone shown after confirmation';

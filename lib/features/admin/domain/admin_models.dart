@@ -68,6 +68,7 @@ List<Donation> filterDonations(
 /// Why an admin action can't be done (shown as a friendly message).
 enum AdminProblem { cantSuspendSelf, alreadyRemoved, notFound }
 
+/// Thrown before writing, so the admin sees the real reason and not "permission denied".
 class AdminException implements Exception {
   const AdminException(this.problem);
 

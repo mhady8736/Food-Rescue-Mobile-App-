@@ -270,6 +270,7 @@ class ReservationRepository {
   };
 }
 
+/// Every reservation step goes through here, so it is always one transaction.
 final reservationRepositoryProvider = Provider<ReservationRepository>(
   (ref) => ReservationRepository(ref.watch(firestoreProvider)),
 );

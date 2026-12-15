@@ -20,10 +20,12 @@ import '../../core/theme/app_colors.dart';
 const osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const osmMaxZoom = 19.0;
 
+/// Our own point type to the map package one, so only the map code knows that package.
 extension GeoPointToLatLng on GeoPoint2 {
   LatLng get latLng => LatLng(lat, lng);
 }
 
+/// And back (the donor taps the map to place the pin).
 extension LatLngToGeoPoint on LatLng {
   GeoPoint2 get geo => GeoPoint2(latitude, longitude);
 }

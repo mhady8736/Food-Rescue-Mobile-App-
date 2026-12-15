@@ -123,20 +123,24 @@ sealed class PhotoChange {
   const PhotoChange();
 }
 
+/// The donor did not touch the photo: the saved link stays as it is.
 class KeepPhoto extends PhotoChange {
   const KeepPhoto();
 }
 
+/// The donor picked a new photo: upload it first, then save its link.
 class NewPhoto extends PhotoChange {
   const NewPhoto(this.photo);
 
   final UploadedPhoto photo;
 }
 
+/// The donor removed the photo: the food type photo is shown again.
 class RemovedPhoto extends PhotoChange {
   const RemovedPhoto();
 }
 
+/// Reads and writes donations. It gets the photo storage, so it does not know Cloudinary.
 final donationRepositoryProvider = Provider<DonationRepository>(
   (ref) => DonationRepository(ref.watch(firestoreProvider)),
 );

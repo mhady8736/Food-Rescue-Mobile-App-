@@ -28,6 +28,7 @@ enum SessionStage {
   ready,
 }
 
+/// The stage plus the data that goes with it. [user] is null until the profile is loaded.
 class Session {
   const Session(this.stage, {this.authUser, this.user, this.error});
 
@@ -53,6 +54,7 @@ class AuthRefresh extends Notifier<int> {
   void bump() => state++;
 }
 
+/// Firebase does not tell us when the email gets confirmed, so the verify page bumps this.
 final authRefreshProvider = NotifierProvider<AuthRefresh, int>(AuthRefresh.new);
 
 /// Combines the Auth account and the user document into one answer.
@@ -99,6 +101,7 @@ class VerificationEmailSentAt extends Notifier<DateTime?> {
   void markSent() => state = DateTime.now();
 }
 
+/// When the last email was sent: the verify page counts down from it before a resend.
 final verificationEmailSentAtProvider = NotifierProvider<VerificationEmailSentAt, DateTime?>(
   VerificationEmailSentAt.new,
 );

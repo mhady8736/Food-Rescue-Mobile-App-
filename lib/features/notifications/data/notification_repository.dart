@@ -45,6 +45,7 @@ class NotificationRepository {
   }
 }
 
+/// Reads, marks and deletes. Creating is done by the action that causes the notification.
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => NotificationRepository(ref.watch(firestoreProvider)),
 );

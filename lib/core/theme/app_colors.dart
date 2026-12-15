@@ -16,7 +16,6 @@ abstract final class AppColors {
   static const danger = Color(0xFF93000A); // expired food, irreversible actions
 
   // Supporting tones
-  static const accentStrong = Color(0xFFFFB77E); // accent pressed
   static const accentSoft = Color(0xFFFFDCC3); // amber badges
   static const accentInk = Color(0xFF9C5B23); // amber text readable on light backgrounds
   static const mintInk = Color(0xFF0F5B38); // green text on mint badges
@@ -32,15 +31,11 @@ abstract final class AppColors {
   static const inputBorder = Color(0x1F1A4331); // 12%: text fields
 }
 
-/// Soft shadows tinted with the brand green (design system levels 1 to 3).
+/// Soft card shadow tinted with the brand green (plain grey looks dirty on cream).
 abstract final class AppShadows {
   static const card = [
     BoxShadow(color: Color(0x0A012D1D), offset: Offset(0, 4), blurRadius: 20, spreadRadius: -2),
     BoxShadow(color: Color(0x05012D1D), offset: Offset(0, 2), blurRadius: 6, spreadRadius: -1),
-  ];
-  static const lift = [
-    BoxShadow(color: Color(0x14012D1D), offset: Offset(0, 12), blurRadius: 32, spreadRadius: -4),
-    BoxShadow(color: Color(0x08012D1D), offset: Offset(0, 4), blurRadius: 12, spreadRadius: -2),
   ];
 }
 

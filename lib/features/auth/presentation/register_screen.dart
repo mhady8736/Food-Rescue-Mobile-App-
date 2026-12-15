@@ -68,21 +68,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         try {
           await auth.sendEmailVerification(languageCode);
           ref.read(verificationEmailSentAtProvider.notifier).markSent();
-        } on Object catch (e) {
+        } on Object {
           // Not fatal: the verify page has a "resend" button.
-          debugPrint('[Auth] verification email not sent: $e');
         }
       }
-      await ref.read(userRepositoryProvider).createProfile(
-        uid: user.uid,
-        name: _name.text,
-        role: _role!,
-        email: user.email!,
-        phone: _phone.text,
-      );
+      await ref
+          .read(userRepositoryProvider)
+          .createProfile(uid: user.uid, name: _name.text, role: _role!, email: user.email!, phone: _phone.text);
       // The router now moves to "confirm your email" by itself.
     } on Object catch (e) {
-      debugPrint('[Auth] register failed: $e');
       if (mounted) setState(() => _error = friendlyError(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -98,7 +92,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(authRepositoryProvider).logInWithGoogle();
     } on Object catch (e) {
-      debugPrint('[Auth] Google failed: $e');
       if (mounted) setState(() => _error = friendlyError(context.l10n, e));
     } finally {
       if (mounted) setState(() => _googleBusy = false);
@@ -150,10 +143,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   textDirection: TextDirection.ltr,
                   validator: validate.email,
-                  decoration: InputDecoration(
-                    labelText: l10n.emailLabel,
-                    prefixIcon: const Icon(Icons.mail_outline),
-                  ),
+                  decoration: InputDecoration(labelText: l10n.emailLabel, prefixIcon: const Icon(Icons.mail_outline)),
                 ),
                 const SizedBox(height: 14),
                 PasswordField(
@@ -193,10 +183,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(l10n.haveAccount),
-            TextButton(
-              onPressed: () => context.pushReplacement(AppRoutes.login),
-              child: Text(l10n.logIn),
-            ),
+            TextButton(onPressed: () => context.pushReplacement(AppRoutes.login), child: Text(l10n.logIn)),
           ],
         ),
       ],

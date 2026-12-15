@@ -52,6 +52,7 @@ class PublicProfileScreen extends ConsumerWidget {
   }
 }
 
+/// What everyone may see of a user: name, role, rating and reviews (never phone or email).
 class _Profile extends ConsumerWidget {
   const _Profile({required this.user});
 
@@ -175,6 +176,7 @@ class _Profile extends ConsumerWidget {
   }
 }
 
+/// One review: stars, comment, who wrote it and for which food.
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile({required this.review});
 

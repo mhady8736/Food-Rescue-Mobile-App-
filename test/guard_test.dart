@@ -1,3 +1,5 @@
+// Who may open which page: the router guard for each session stage and role.
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/router/app_router.dart';
 import 'package:food_rescue/features/auth/application/session.dart';

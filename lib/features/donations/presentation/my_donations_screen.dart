@@ -54,6 +54,7 @@ class MyDonationsScreen extends ConsumerWidget {
   }
 }
 
+/// The donor's donations, with their status.
 class _List extends ConsumerWidget {
   const _List({required this.donations});
 
@@ -108,6 +109,7 @@ class _List extends ConsumerWidget {
   }
 }
 
+/// For a new donor. It is a list, so pull to refresh still works.
 class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

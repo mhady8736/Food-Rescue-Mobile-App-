@@ -214,6 +214,7 @@ class _ActiveTile extends StatelessWidget {
   }
 }
 
+/// Offers to use the location, so "nearest" can mean something.
 class _LocationHint extends StatelessWidget {
   const _LocationHint({required this.locating, required this.onUse});
 

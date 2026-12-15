@@ -1,6 +1,7 @@
 # Food Rescue: Firestore data model
 
-Status: **draft for review**. No feature code uses this yet.
+Status: **built**. The app, `firestore.rules` and the rules tests follow this design. "Step N" notes say
+when something was added or changed. For a shorter explanation, read [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 Source: the website's `prisma/schema.prisma` and its business rules (`src/lib/*.ts`).
 
 ## 1. Big decisions
@@ -86,7 +87,7 @@ Only the owner can write it; the owner and admins can read it. *(Step 7: after s
 
 The app never deletes a photo (that needs the Cloudinary secret). Photos left over by these steps are removed by `scripts/admin/cleanup-cloudinary.mjs` (section 13).
 
-**Expiry without a server.** The website has a job that marks old donations `expired`. We don't have one, so the app treats `status == available && expiryTime <= now` as expired. Queries always add `expiryTime > now`. The donor's app may also write `expired` when it sees one (optional).
+**Expiry without a server.** The website has a job that marks old donations `expired`. We don't have one, so the app treats `status == available && expiryTime <= now` as expired. Queries always add `expiryTime > now`. (The rules also let the donor write `expired` then, but the app doesn't need it.)
 
 ---
 
@@ -149,14 +150,14 @@ The document id **is the reservation id**. This makes "one review per reservatio
 
 ## 6. `notifications/{notificationId}`
 
-The document id is **`{reservationId}_{type}`** (e.g. `abc123_reservation_confirmed`), so each event can create only one notification (section 11.3). Admin messages use auto ids.
+The document id is **`{reservationId}_{type}`** (e.g. `abc123_reservation_confirmed`), so each event can create only one notification (section 11.3). The admin notice to a donor uses `{donationId}_donation_removed`.
 
 | Field | Type | Notes |
 |---|---|---|
 | `userId` | string | Who receives it. |
 | `fromUserId` | string? | Who caused it. The rules check that this person is part of the related reservation. `null` for admin messages. |
 | `type` | string | Same as the website: `reservation_created`, `reservation_confirmed`, `reservation_completed`, `reservation_cancelled`, `review_received`, `donation_removed`, `reservation_removed`, `donation_nearby` (later, see section 9). |
-| `params` | map | Values for the message. *(Step 6)* Reservation notifications use `{name, foodType, quantity, unit}`, like the website (not one ready-made `what` string), so each language builds "6 bags of bakery & bread" in its own grammar. Later: `rating`, `km`. **The text is built on the phone** from the ARB files, so each person reads it in their own language (same idea as the website's `params`). |
+| `params` | map | Values for the message. *(Step 6)* Reservation notifications use `{name, foodType, quantity, unit}`, like the website (not one ready-made `what` string), so each language builds "6 bags of bakery & bread" in its own grammar. `review_received` adds `rating`. **The text is built on the phone** from the ARB files, so each person reads it in their own language (same idea as the website's `params`). |
 | `reservationId` | string? | What to open when tapped. |
 | `donationId` | string? | |
 | `isRead` | bool | |
@@ -189,9 +190,9 @@ Why this suits a beginner team:
 
 ---
 
-## 8. Indexes we will need
+## 8. Indexes
 
-Single-field indexes are automatic. These **composite** indexes go into `firestore.indexes.json` when each feature is built:
+Single-field indexes are automatic. The **composite** indexes are in `firestore.indexes.json`:
 
 | # | Collection | Fields | Used by |
 |---|---|---|---|
@@ -245,7 +246,7 @@ The emulators can also run Functions on this PC for free. Only the real deployme
 
 **Rule of thumb: the app only asks, and the rules decide.** Every check below lives in `firestore.rules`. A modified app, or a direct REST call with a stolen token, gets exactly the same answer as our app. The app repeats some checks only to show friendly error messages.
 
-The code below is a **sketch** of the real rules. The real rules are written feature by feature. Each feature comes with rules unit tests that run against the emulator (`@firebase/rules-unit-testing`).
+The code below is a **simplified version**, to explain the idea. The real and complete rules are in `firestore.rules`. Each feature has rules unit tests that run against the emulator (`@firebase/rules-unit-testing`).
 
 ### 11.0 Shared helpers
 
@@ -410,7 +411,7 @@ One transaction from the admin's app: the donation → `removed` (only `status`,
 Every non-admin notification must also pass these checks:
 - `fromUserId == request.auth.uid`, and `userId` is the **other** party of that reservation (never yourself, never a stranger).
 - `isRead == false`, `createdAt == request.time`, and the document has only the known fields.
-- The `params` must match the real documents: for reservations exactly `{name: me().name, foodType, quantity, unit}` from the reservation's `donation` snapshot; later `rating == review.rating`. The message text itself is built on the phone from `type`, so nobody can inject text.
+- The `params` must match the real documents: for reservations exactly `{name: me().name, foodType, quantity, unit}` from the reservation's `donation` snapshot; for `review_received` also `rating == review.rating`. The message text itself is built on the phone from `type`, so nobody can inject text.
 - The sender must be `verified()` and `isActive()`.
 
 The recipient can `read`, `delete`, and `update` only `isRead` (to `true`). Nobody else can read, edit or delete a notification.
@@ -437,11 +438,11 @@ FCM can't be sent safely from the app: it would need the server key inside the a
 | Needs | A **credit card** on a Google Cloud billing account. A budget alert, which **only emails you and does not stop spending**. | Nothing. |
 | Work | One function `onDocumentCreated('notifications/{id}')` sends the push, plus saving each device's FCM token. | A real-time listener on `notifications where userId == me` and a badge. |
 
-**Recommendation: B now.** The data model is already ready for A. Moving to push later means:
+**Decision: B for now.** The data model is already ready for A. Moving to push later means:
 - adding `fcmTokens` to `users/{uid}/private/profile`;
 - deploying one function.
 
-Nothing in the app's write logic changes. We switch to Blaze once the core features work, or before real users or the final demo if push is wanted there.
+Nothing in the app's write logic changes. We can switch to Blaze later, if push is needed.
 
 ### 11.4 Reservation (available → reserved)
 
@@ -528,7 +529,7 @@ What the rules protect, all checked with the server clock (`request.time`):
 
 The real protection is that they can't be reserved.
 
-**Optional tidy-up:** a rule lets the donor (or an admin) set `available` → `expired`, but only when `resource.data.expiryTime <= request.time`. The donor's app can do this when it opens "My donations". If nobody does it, nothing breaks.
+**Optional tidy-up:** a rule lets the donor set `available` → `expired`, but only when `resource.data.expiryTime <= request.time`. The app does not use it: it shows the right status from the time anyway, so nothing breaks.
 
 **Statistics:** the expired count = `count(status == 'expired')` + `count(status == 'available' && expiryTime <= now)`. *(Step 8: the admin counters do exactly this, with one extra count query: `available && expiryTime > now`. The rest of the `available` donations are counted as expired.)*
 
@@ -572,9 +573,11 @@ The real protection is that they can't be reserved.
 
 ---
 
-## 12. Decisions waiting for approval
+## 12. Decisions
 
-| # | Decision | Recommendation |
+All approved and built, except App Check (row 12), which is still to do before a public launch.
+
+| # | Decision | Answer |
 |---|---|---|
 | 1 | No Cloud Functions for now (stay on the free Spark plan). | **Yes.** Revisit once the core features work. |
 | 2 | Email verification with Firebase's built-in link instead of the website's 6-digit code. | **Yes.** |
@@ -586,7 +589,7 @@ The real protection is that they can't be reserved.
 | 8 | No deletes, statuses only. The one exception is notifications, which the recipient may delete. | **Yes.** *Changed in Step 5:* a donor may also delete their own donation unless it is reserved, like the website (`DELETE /api/donations/[id]`). Reservations keep their own snapshot of the donation, so history stays readable. |
 | 9 | Phone numbers shared through the `contacts` subcollection, only after confirmation. | **Yes.** |
 | 10 | The role is chosen at sign-up and never changes (same as the website). | **Yes.** |
-| 11 | Optional reserve throttle (1 minute between reservations) in the rules. | **Yes, but small:** add it with the reservation feature. |
+| 11 | Optional reserve throttle (1 minute between reservations) in the rules. | **Yes.** Built in Step 6. |
 | 12 | Rules unit tests against the emulator for every feature, and App Check before launch. | **Yes.** |
 
 ---

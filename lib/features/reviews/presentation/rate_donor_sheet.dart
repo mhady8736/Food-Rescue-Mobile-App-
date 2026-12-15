@@ -20,6 +20,7 @@ Future<void> showRateDonorSheet(BuildContext context, Reservation reservation) =
   builder: (_) => _RateDonorSheet(reservation: reservation),
 );
 
+/// Stars and an optional comment. A review is final, so nothing is sent before "Send".
 class _RateDonorSheet extends ConsumerStatefulWidget {
   const _RateDonorSheet({required this.reservation});
 
@@ -62,7 +63,6 @@ class _RateDonorSheetState extends ConsumerState<_RateDonorSheet> {
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.ratingSaved)));
     } catch (e) {
-      debugPrint('[Review] failed: $e');
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);

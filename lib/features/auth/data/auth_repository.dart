@@ -112,4 +112,5 @@ class AuthRepository {
   }
 }
 
+/// Log in, sign up and log out go through here; widgets never call Firebase Auth directly.
 final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(ref.watch(firebaseAuthProvider)));

@@ -1,3 +1,5 @@
+// Browse page logic: filters, search, and "nearest first" sorting.
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/geo/geo.dart';
 import 'package:food_rescue/features/donations/domain/browse_filter.dart';

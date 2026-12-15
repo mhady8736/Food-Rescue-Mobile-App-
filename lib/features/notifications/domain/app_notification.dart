@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../donations/domain/donation.dart';
 
-/// The kinds of notification (same names as the website). Only the reservation ones are
-/// written for now; the others wait for reviews, admins and Cloud Functions.
+/// The kinds of notification (same names as the website). `donation_nearby` is never
+/// written: telling many people at once needs a server (Cloud Functions).
 enum NotificationType {
   reservationCreated('reservation_created'),
   reservationConfirmed('reservation_confirmed'),

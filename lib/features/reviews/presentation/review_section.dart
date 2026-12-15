@@ -70,6 +70,7 @@ class ReviewSection extends ConsumerWidget {
   }
 }
 
+/// A soft colored box.
 class _Box extends StatelessWidget {
   const _Box({required this.child, required this.color});
 

@@ -225,6 +225,7 @@ enum ReservationProblem {
   changed,
 }
 
+/// Thrown inside the transaction when the fresh data no longer allows the step.
 class ReservationException implements Exception {
   const ReservationException(this.problem);
 

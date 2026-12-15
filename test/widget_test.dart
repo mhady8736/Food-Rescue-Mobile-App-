@@ -1,3 +1,5 @@
+// Whole screens in English and Arabic, with a fake session in place of Firebase.
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/app.dart';

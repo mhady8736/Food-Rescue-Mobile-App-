@@ -5,7 +5,7 @@ import 'package:food_rescue/core/l10n/generated/app_localizations_ar.dart';
 import 'package:food_rescue/core/l10n/generated/app_localizations_en.dart';
 import 'package:food_rescue/features/auth/data/user_repository.dart';
 
-// Step 4 fix: without internet Firestore says "missing" from its cache. That must
+// Without internet Firestore says "missing" from its cache. That must
 // show "no connection, try again", never the "complete your profile" page.
 void main() {
   final profile = {'name': 'Mona', 'role': 'donor', 'status': 'active', 'ratingTotal': 0, 'ratingCount': 0};

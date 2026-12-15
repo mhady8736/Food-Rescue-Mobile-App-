@@ -59,6 +59,7 @@ class DonationFormScreen extends ConsumerWidget {
   }
 }
 
+/// A message in place of the form, when this donation cannot be edited.
 class _Blocked extends StatelessWidget {
   const _Blocked(this.message);
 
@@ -71,6 +72,7 @@ class _Blocked extends StatelessWidget {
   );
 }
 
+/// The form itself, for a new donation and for editing. The rules check every field again.
 class _DonationForm extends ConsumerStatefulWidget {
   const _DonationForm({super.key, this.original});
 
@@ -312,7 +314,6 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
         context.pushReplacement(AppRoutes.donation(id));
       }
     } catch (e) {
-      debugPrint('[DonationForm] save failed: $e');
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       if (mounted) {

@@ -4,6 +4,7 @@ import '../../auth/application/session.dart';
 import '../data/notification_repository.dart';
 import '../domain/app_notification.dart';
 
+/// Only the uid: other session changes must not restart the streams.
 String? _uid(Ref ref) => ref.watch(sessionProvider.select((s) => s.authUser?.uid));
 
 /// My notifications, newest first, live.

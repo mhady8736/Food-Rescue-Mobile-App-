@@ -17,4 +17,5 @@ class ImpactRepository {
   }
 }
 
+/// Works without an account too: the Impact page is public.
 final impactRepositoryProvider = Provider<ImpactRepository>((ref) => ImpactRepository(ref.watch(firestoreProvider)));

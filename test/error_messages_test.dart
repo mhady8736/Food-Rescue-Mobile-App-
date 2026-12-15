@@ -1,3 +1,5 @@
+// Every error must become a clear sentence, never a technical code.
+
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,8 +11,7 @@ import 'package:food_rescue/core/l10n/generated/app_localizations_en.dart';
 void main() {
   final en = AppLocalizationsEn();
 
-  FirebaseAuthException auth(String code, [String? message]) =>
-      FirebaseAuthException(code: code, message: message);
+  FirebaseAuthException auth(String code, [String? message]) => FirebaseAuthException(code: code, message: message);
 
   test('wrong password (old and new Firebase codes)', () {
     expect(friendlyError(en, auth('wrong-password')), en.errorInvalidCredentials);

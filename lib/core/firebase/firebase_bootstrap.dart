@@ -43,8 +43,5 @@ Future<void> initFirebase() async {
     // No offline cache with the emulators: emulator data is often reset, and a cache
     // would keep showing documents that no longer exist.
     FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
-    debugPrint('[Firebase] using local emulators at $host');
-  } else {
-    debugPrint('[Firebase] using the real project ${Firebase.app().options.projectId}');
   }
 }

@@ -25,7 +25,6 @@ abstract final class AppRoutes {
   // Full-screen pages opened from the tabs
   static const addDonation = '/donations/new';
   static const donationDetails = '/donations/:id';
-  static const donationEdit = '/donations/:id/edit';
   static const reservationDetails = '/reservations/:id';
   static const editProfile = '/profile/edit';
   static const changePassword = '/profile/password';

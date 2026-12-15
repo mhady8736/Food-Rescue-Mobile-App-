@@ -23,8 +23,6 @@ import '../../domain/reservation.dart';
 import '../reservation_labels.dart';
 import 'status_timeline.dart';
 
-/// One reservation: the food, pickup window and place, the other person (and their
-/// phone once confirmed), the timeline, and the buttons this person may use now.
 /// Runs one step of a reservation (confirm, picked up, cancel) with the same questions
 /// and messages wherever it is offered (the card, the donor dashboard). Cancelling and
 /// "picked up" ask first; confirming doesn't (it can still be cancelled afterwards).
@@ -83,12 +81,13 @@ Future<bool> runReservationAction(
     );
     return true;
   } catch (e) {
-    debugPrint('[Reservation] ${action.name} failed: $e');
     messenger.showSnackBar(SnackBar(content: Text(friendlyError(l10n, e))));
     return false;
   }
 }
 
+/// One reservation: the food, pickup window and place, the other person (and their
+/// phone once confirmed), the timeline, and the buttons this person may use now.
 class ReservationCard extends ConsumerStatefulWidget {
   const ReservationCard({super.key, required this.reservation, this.onTap});
 
@@ -126,7 +125,7 @@ class _ReservationCardState extends ConsumerState<ReservationCard> {
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: SizedBox.square(
             dimension: 72,
-            child: DonationImage.of(imageUrl: d.imageUrl, foodType: d.foodType, iconSize: 30),
+            child: DonationImage.of(imageUrl: d.imageUrl, foodType: d.foodType),
           ),
         ),
         const SizedBox(width: 12),
@@ -327,6 +326,7 @@ class _Person extends ConsumerWidget {
   }
 }
 
+/// An icon and a text on one line.
 class _Line extends StatelessWidget {
   const _Line(this.icon, this.label, this.value);
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 
+/// Chooses the color and the icon of a [FormMessage].
 enum FormMessageTone { error, success, info }
 
 /// A rounded message box above or below a form (an error, or "we sent you a link").

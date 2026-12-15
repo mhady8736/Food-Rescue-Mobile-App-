@@ -65,6 +65,7 @@ class ReservationsScreen extends ConsumerWidget {
   }
 }
 
+/// One tab: active or past reservations.
 class _List extends ConsumerWidget {
   const _List({required this.items, required this.active, required this.isDonor});
 

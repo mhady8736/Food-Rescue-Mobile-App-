@@ -1,3 +1,5 @@
+// Dashboard numbers, reviews and the admin lists.
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/geo/geo.dart';
 import 'package:food_rescue/features/admin/domain/admin_models.dart';

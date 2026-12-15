@@ -1,3 +1,5 @@
+// Photo upload with a fake server: nothing is really sent to Cloudinary.
+
 import 'dart:convert';
 import 'dart:typed_data';
 

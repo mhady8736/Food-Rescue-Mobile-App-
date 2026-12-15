@@ -7,10 +7,12 @@ import 'package:image/image.dart' as img;
 const maxPhotoSide = 1600;
 const maxPhotoBytes = 5 * 1024 * 1024;
 
+/// The file is not an image we can open.
 class PhotoUnreadableException implements Exception {
   const PhotoUnreadableException();
 }
 
+/// Still over the size limit after we made it smaller.
 class PhotoTooBigException implements Exception {
   const PhotoTooBigException();
 }

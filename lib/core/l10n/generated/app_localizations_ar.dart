@@ -270,13 +270,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileTitle => 'ملفك الشخصي';
 
   @override
-  String get comingSoonTitle => 'قريبًا في الخطوة التالية';
-
-  @override
-  String get comingSoonText =>
-      'نعمل على هذه الصفحة الآن، وستكون جاهزة في إحدى الخطوات القادمة.';
-
-  @override
   String get profileName => 'الاسم';
 
   @override
@@ -766,22 +759,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الوصول إلى الكاميرا متوقف لتطبيق Food Rescue. يمكنك تفعيله من الإعدادات، أو اختيار صورة من المعرض.';
 
   @override
-  String photoNotSaved(String error) {
-    return 'تم حفظ باقي التغييرات، لكن الصورة لم تُحفظ: $error';
-  }
-
-  @override
   String get errorDonationNotFound => 'التبرع غير موجود.';
-
-  @override
-  String get errorDonationChanged =>
-      'تغيّر هذا التبرع للتو. حدّث الصفحة وحاول مرة أخرى.';
-
-  @override
-  String get errorReservedNoDelete => 'هذا التبرع محجوز ولا يمكن حذفه.';
-
-  @override
-  String get browseSubtitle => 'فائض طعام قريب منك وجاهز للاستلام.';
 
   @override
   String get searchPlaceholder => 'ابحث في نوع الطعام أو الوصف أو المنطقة…';
@@ -841,9 +819,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewMap => 'خريطة';
-
-  @override
-  String get filtersTitle => 'الفلاتر';
 
   @override
   String get locationOffBanner =>
@@ -991,9 +966,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لقد استلمت هذا الطعام. شكرًا لك على إنقاذ الطعام!';
 
   @override
-  String get cancelledText => 'أُلغي هذا الحجز.';
-
-  @override
   String get goToReservations => 'افتح في الحجوزات';
 
   @override
@@ -1008,9 +980,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get manageInReservations => 'إدارة في الحجوزات';
-
-  @override
-  String get verifyToReserve => 'أكّد بريدك الإلكتروني لتتمكن من الحجز.';
 
   @override
   String get tabActive => 'الحالية';
@@ -1093,9 +1062,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickupLabel => 'الاستلام';
-
-  @override
-  String get phoneTitle => 'الهاتف';
 
   @override
   String get phoneAfterConfirm => 'يظهر رقم الهاتف بعد التأكيد';

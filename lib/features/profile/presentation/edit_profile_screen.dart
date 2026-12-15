@@ -83,7 +83,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.profileSaved)));
       if (mounted) context.pop();
     } catch (e) {
-      debugPrint('[Profile] save failed: $e');
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       if (mounted) setState(() => _saving = false);

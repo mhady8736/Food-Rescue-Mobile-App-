@@ -24,6 +24,7 @@ class LocaleController extends Notifier<Locale?> {
   }
 }
 
+/// The chosen app language (null = follow the phone).
 final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(LocaleController.new);
 
 /// Picks the app language from the phone's preferred languages, in order:

@@ -104,4 +104,5 @@ AppUser? userFromSnapshot(String uid, {required bool exists, required bool fromC
   return null;
 }
 
+/// Reads and writes the public and private profiles.
 final userRepositoryProvider = Provider<UserRepository>((ref) => UserRepository(ref.watch(firestoreProvider)));

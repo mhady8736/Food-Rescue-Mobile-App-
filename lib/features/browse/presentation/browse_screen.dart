@@ -165,6 +165,7 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen> {
   }
 }
 
+/// The search box, the food type and the maximum distance. The screen owns the values.
 class _Filters extends StatelessWidget {
   const _Filters({
     required this.search,
@@ -258,6 +259,7 @@ class _Filters extends StatelessWidget {
   }
 }
 
+/// Shown while we have no location: sorting by nearest and the distance filter need one.
 class _LocationBanner extends StatelessWidget {
   const _LocationBanner({required this.locating, required this.onUse});
 

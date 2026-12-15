@@ -25,6 +25,7 @@ class DonorDashboard {
   final bool hasDonations;
 }
 
+/// A plain function of its inputs (also the time), so tests need no Firebase.
 DonorDashboard donorDashboard({
   required List<Donation> donations,
   required List<Reservation> reservations,
@@ -53,6 +54,7 @@ class ReceiverDashboard {
   final List<BrowseItem> nearest;
 }
 
+/// Same idea as [donorDashboard]. It reuses the Browse sorting, so both pages agree.
 ReceiverDashboard receiverDashboard({
   required List<Reservation> reservations,
   required List<Donation> available,

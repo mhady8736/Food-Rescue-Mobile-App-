@@ -22,6 +22,7 @@ const _unsplash = [
   ('food/other', 'Annie Spratt', 'https://unsplash.com/photos/g_0SNlDJaWQ'),
 ];
 
+/// Opens the list of photographers with links to their photos.
 Future<void> showPhotoCredits(BuildContext context) {
   final l10n = context.l10n;
   final text = Theme.of(context).textTheme;

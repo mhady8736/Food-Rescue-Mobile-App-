@@ -56,6 +56,7 @@ class ImpactScreen extends ConsumerWidget {
   }
 }
 
+/// The whole page, built from one document.
 class _ImpactBody extends StatelessWidget {
   const _ImpactBody({required this.stats});
 
@@ -432,6 +433,7 @@ class _AreaMap extends StatelessWidget {
   }
 }
 
+/// Grey boxes while loading, so the page does not jump when the numbers arrive.
 class _ImpactSkeleton extends StatelessWidget {
   const _ImpactSkeleton();
 

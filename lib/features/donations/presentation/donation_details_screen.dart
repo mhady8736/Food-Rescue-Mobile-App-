@@ -56,6 +56,7 @@ class DonationDetailsScreen extends ConsumerWidget {
   }
 }
 
+/// The page content once the donation is loaded.
 class _Details extends ConsumerWidget {
   const _Details({required this.donation});
 
@@ -76,7 +77,7 @@ class _Details extends ConsumerWidget {
       children: [
         AspectRatio(
           aspectRatio: 16 / 10,
-          child: DonationImage(donation: donation, iconSize: 64),
+          child: DonationImage(donation: donation),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -183,6 +184,7 @@ class _Details extends ConsumerWidget {
   }
 }
 
+/// What the donor sees in place of "Reserve": who reserved it, or edit and delete.
 class _OwnerActions extends ConsumerWidget {
   const _OwnerActions({required this.donation, required this.now});
 
@@ -252,6 +254,7 @@ class _OwnerActions extends ConsumerWidget {
   }
 }
 
+/// An icon, a small label and its value.
 class _InfoRow extends StatelessWidget {
   const _InfoRow(this.icon, this.label, this.value);
 
@@ -313,7 +316,6 @@ class _ReceiverActionsState extends ConsumerState<_ReceiverActions> {
       await ref.read(reservationRepositoryProvider).reserve(donationId: widget.donation.id, uid: me.uid, name: me.name);
       messenger.showSnackBar(SnackBar(content: Text(l10n.reservedToast)));
     } catch (e) {
-      debugPrint('[Reserve] failed: $e');
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       // Browse loads once (no live stream): refresh it so this food leaves (or stays off) the list.

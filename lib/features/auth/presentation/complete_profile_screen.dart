@@ -23,9 +23,7 @@ class CompleteProfileScreen extends ConsumerStatefulWidget {
 
 class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(
-    text: ref.read(authRepositoryProvider).currentUser?.displayName ?? '',
-  );
+  late final _name = TextEditingController(text: ref.read(authRepositoryProvider).currentUser?.displayName ?? '');
   final _phone = TextEditingController();
   UserRole? _role;
   bool _showRoleError = false;
@@ -52,21 +50,15 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       _error = null;
     });
     try {
-      await ref.read(userRepositoryProvider).createProfile(
-        uid: user.uid,
-        name: _name.text,
-        role: _role!,
-        email: user.email!,
-        phone: _phone.text,
-      );
+      await ref
+          .read(userRepositoryProvider)
+          .createProfile(uid: user.uid, name: _name.text, role: _role!, email: user.email!, phone: _phone.text);
       // Email/password accounts still need their confirmation email.
       if (!user.emailVerified && ref.read(verificationEmailSentAtProvider) == null && mounted) {
-        await ref.read(authRepositoryProvider)
-            .sendEmailVerification(Localizations.localeOf(context).languageCode);
+        await ref.read(authRepositoryProvider).sendEmailVerification(Localizations.localeOf(context).languageCode);
         ref.read(verificationEmailSentAtProvider.notifier).markSent();
       }
     } on Object catch (e) {
-      debugPrint('[Auth] profile failed: $e');
       if (mounted) setState(() => _error = friendlyError(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -101,10 +93,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 initialValue: email,
                 enabled: false,
                 textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  labelText: l10n.emailLabel,
-                  prefixIcon: const Icon(Icons.mail_outline),
-                ),
+                decoration: InputDecoration(labelText: l10n.emailLabel, prefixIcon: const Icon(Icons.mail_outline)),
               ),
               const SizedBox(height: 14),
               TextFormField(

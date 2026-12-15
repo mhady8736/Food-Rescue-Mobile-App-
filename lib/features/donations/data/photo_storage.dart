@@ -38,6 +38,7 @@ class PhotoUploadException implements Exception {
   String toString() => 'PhotoUploadException: $details';
 }
 
+/// The only place that chooses Cloudinary. To move to another service, change it here.
 final photoStorageProvider = Provider<PhotoStorage>((ref) {
   final storage = CloudinaryPhotoStorage();
   ref.onDispose(storage.close);

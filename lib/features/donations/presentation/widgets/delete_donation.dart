@@ -36,7 +36,6 @@ Future<bool> confirmAndDeleteDonation(BuildContext context, WidgetRef ref, Donat
     messenger.showSnackBar(SnackBar(content: Text(l10n.donationDeleted)));
     return true;
   } catch (e) {
-    debugPrint('[Donation] delete failed: $e');
     messenger.showSnackBar(SnackBar(content: Text(friendlyError(l10n, e))));
     return false;
   }

@@ -66,6 +66,7 @@ secrets/
 service-account*.json
 serviceAccountKey*.json
 *credentials*.json
+test-accounts*
 cloudinary.json
 *.pem
 *.p12

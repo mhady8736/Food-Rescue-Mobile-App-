@@ -123,6 +123,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 }
 
+/// The users that match the search and the chips.
 class _UserList extends StatelessWidget {
   const _UserList({required this.users, required this.myUid});
 
@@ -152,6 +153,7 @@ class _UserList extends StatelessWidget {
   }
 }
 
+/// The answer of the exact-email search (emails are private, so the list cannot search them).
 class _EmailResult extends ConsumerWidget {
   const _EmailResult({required this.hit, required this.onFind, required this.myUid});
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' show ClientException;
 
@@ -14,8 +15,11 @@ import '../l10n/l10n.dart';
 import 'offline_exception.dart';
 
 /// Turns any error into one short, friendly, translated sentence for the user.
-/// The technical details only go to the debug log.
+/// The technical details go to the console, and only in debug builds: this is the one
+/// place the app logs errors, because every error shown to a user passes through here.
 String friendlyError(AppLocalizations l10n, Object error) {
+  if (kDebugMode) debugPrint('[Error] $error');
+
   if (error is TimeoutException || error is SocketException || error is ClientException || error is OfflineException) {
     return l10n.errorNoInternet;
   }
@@ -97,6 +101,7 @@ final _offlineHints = RegExp(
   caseSensitive: false,
 );
 
+/// Firebase often reports a lost connection with a general code, so we read the message.
 bool _looksOffline(String? message) => message != null && _offlineHints.hasMatch(message);
 
 /// True when Firestore refused the request because of the security rules.

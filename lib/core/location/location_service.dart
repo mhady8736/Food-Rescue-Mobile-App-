@@ -22,8 +22,7 @@ class LocationResult {
 class LocationService {
   /// True when Android would show its permission popup now (not asked yet, or
   /// "deny" once). The app shows its own explanation first.
-  Future<bool> needsPermissionPrompt() async =>
-      await Geolocator.checkPermission() == LocationPermission.denied;
+  Future<bool> needsPermissionPrompt() async => await Geolocator.checkPermission() == LocationPermission.denied;
 
   /// Gets the current position, asking for permission if [ask] is true.
   Future<LocationResult> current({bool ask = true}) async {
@@ -48,10 +47,7 @@ class LocationService {
 
       try {
         final p = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 15),
-          ),
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
         );
         return LocationResult.found(GeoPoint2(p.latitude, p.longitude));
       } on TimeoutException {
@@ -70,4 +66,5 @@ class LocationService {
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 }
 
+/// A provider, so tests can replace the real GPS.
 final locationServiceProvider = Provider<LocationService>((ref) => LocationService());

@@ -20,6 +20,7 @@ enum UserRole {
   }
 }
 
+/// A suspended user keeps their data, but the rules don't let them donate, reserve or rate.
 enum UserStatus {
   active,
   suspended;

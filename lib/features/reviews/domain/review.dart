@@ -54,6 +54,7 @@ abstract final class ReviewLimits {
 /// Why a rating can't be sent (shown as a friendly message).
 enum ReviewProblem { notCompleted, alreadyRated, notYours }
 
+/// Thrown before writing, to show the real reason and not "permission denied".
 class ReviewException implements Exception {
   const ReviewException(this.problem);
 

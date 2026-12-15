@@ -109,6 +109,7 @@ class NotificationsScreen extends ConsumerWidget {
   }
 }
 
+/// One notification. A tap marks it as read and opens what it is about.
 class _NotificationTile extends ConsumerWidget {
   const _NotificationTile({required this.notification});
 
@@ -128,8 +129,8 @@ class _NotificationTile extends ConsumerWidget {
     final n = notification;
     if (!n.isRead) {
       // Don't wait: the page opens at once, the dot disappears when the write is done.
-      ref.read(notificationRepositoryProvider).markRead(n.id).catchError((Object e) {
-        debugPrint('[Notifications] mark read failed: $e');
+      ref.read(notificationRepositoryProvider).markRead(n.id).catchError((Object _) {
+        // Not fatal: the notification only stays unread.
       });
     }
     if (n.reservationId != null) {

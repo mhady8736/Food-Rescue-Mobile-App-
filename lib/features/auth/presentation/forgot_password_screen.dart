@@ -23,9 +23,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _form = GlobalKey<FormState>();
-  late final _email = TextEditingController(
-    text: GoRouterState.of(context).extra as String? ?? '',
-  );
+  late final _email = TextEditingController(text: GoRouterState.of(context).extra as String? ?? '');
   bool _busy = false;
   String? _error;
   String? _sentTo;
@@ -46,13 +44,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
     final email = _email.text.trim();
     try {
-      await ref.read(authRepositoryProvider).sendPasswordReset(
-        email: email,
-        languageCode: Localizations.localeOf(context).languageCode,
-      );
+      await ref
+          .read(authRepositoryProvider)
+          .sendPasswordReset(email: email, languageCode: Localizations.localeOf(context).languageCode);
       if (mounted) setState(() => _sentTo = email);
     } on Object catch (e) {
-      debugPrint('[Auth] reset failed: $e');
       if (!mounted) return;
       // "No such account" must look exactly like success.
       setState(() {
@@ -85,10 +81,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
             validator: Validators(l10n).email,
-            decoration: InputDecoration(
-              labelText: l10n.emailLabel,
-              prefixIcon: const Icon(Icons.mail_outline),
-            ),
+            decoration: InputDecoration(labelText: l10n.emailLabel, prefixIcon: const Icon(Icons.mail_outline)),
           ),
         ),
         const SizedBox(height: 20),

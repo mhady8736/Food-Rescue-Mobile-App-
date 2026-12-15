@@ -575,18 +575,6 @@ abstract class AppLocalizations {
   /// **'Your profile'**
   String get profileTitle;
 
-  /// No description provided for @comingSoonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming in the next step'**
-  String get comingSoonTitle;
-
-  /// No description provided for @comingSoonText.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'re building this page. It will be ready in one of the next steps.'**
-  String get comingSoonText;
-
   /// No description provided for @profileName.
   ///
   /// In en, this message translates to:
@@ -1337,35 +1325,11 @@ abstract class AppLocalizations {
   /// **'Camera access is off for Food Rescue. You can turn it on in Settings, or choose a photo from the gallery.'**
   String get cameraDenied;
 
-  /// No description provided for @photoNotSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Your other changes were saved, but the photo was not: {error}'**
-  String photoNotSaved(String error);
-
   /// No description provided for @errorDonationNotFound.
   ///
   /// In en, this message translates to:
   /// **'Donation not found.'**
   String get errorDonationNotFound;
-
-  /// No description provided for @errorDonationChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'This donation was just changed. Refresh and try again.'**
-  String get errorDonationChanged;
-
-  /// No description provided for @errorReservedNoDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'This donation is reserved and can\'t be deleted.'**
-  String get errorReservedNoDelete;
-
-  /// No description provided for @browseSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Surplus food near you, ready to be picked up.'**
-  String get browseSubtitle;
 
   /// No description provided for @searchPlaceholder.
   ///
@@ -1456,12 +1420,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map'**
   String get viewMap;
-
-  /// No description provided for @filtersTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get filtersTitle;
 
   /// No description provided for @locationOffBanner.
   ///
@@ -1715,12 +1673,6 @@ abstract class AppLocalizations {
   /// **'You picked this up. Thank you for rescuing food!'**
   String get completedText;
 
-  /// No description provided for @cancelledText.
-  ///
-  /// In en, this message translates to:
-  /// **'This reservation was cancelled.'**
-  String get cancelledText;
-
   /// No description provided for @goToReservations.
   ///
   /// In en, this message translates to:
@@ -1744,12 +1696,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage in Reservations'**
   String get manageInReservations;
-
-  /// No description provided for @verifyToReserve.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your email to reserve food.'**
-  String get verifyToReserve;
 
   /// No description provided for @tabActive.
   ///
@@ -1906,12 +1852,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pickup'**
   String get pickupLabel;
-
-  /// No description provided for @phoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone'**
-  String get phoneTitle;
 
   /// No description provided for @phoneAfterConfirm.
   ///

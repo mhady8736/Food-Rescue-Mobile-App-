@@ -44,7 +44,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await action();
     } on Object catch (e) {
-      debugPrint('[Auth] login failed: $e');
       if (mounted) setState(() => _error = friendlyError(context.l10n, e));
     } finally {
       if (mounted) setState(() => google ? _googleBusy = false : _busy = false);
@@ -80,17 +79,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.next,
                   textDirection: TextDirection.ltr,
                   validator: validate.email,
-                  decoration: InputDecoration(
-                    labelText: l10n.emailLabel,
-                    prefixIcon: const Icon(Icons.mail_outline),
-                  ),
+                  decoration: InputDecoration(labelText: l10n.emailLabel, prefixIcon: const Icon(Icons.mail_outline)),
                 ),
                 const SizedBox(height: 14),
-                PasswordField(
-                  controller: _password,
-                  validator: validate.passwordPresent,
-                  onSubmitted: _submit,
-                ),
+                PasswordField(controller: _password, validator: validate.passwordPresent, onSubmitted: _submit),
               ],
             ),
           ),
@@ -111,10 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(l10n.newHere),
-            TextButton(
-              onPressed: () => context.pushReplacement(AppRoutes.register),
-              child: Text(l10n.joinNow),
-            ),
+            TextButton(onPressed: () => context.pushReplacement(AppRoutes.register), child: Text(l10n.joinNow)),
           ],
         ),
       ],

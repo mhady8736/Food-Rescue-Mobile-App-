@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/reservation.dart';
 
+/// How a timeline step is drawn.
 enum StepState { done, current, todo, cancelled }
 
 /// One point on the timeline.
@@ -72,6 +73,7 @@ class StatusTimeline extends StatelessWidget {
   }
 }
 
+/// One dot with its label and time.
 class _StepView extends StatelessWidget {
   const _StepView({
     required this.step,

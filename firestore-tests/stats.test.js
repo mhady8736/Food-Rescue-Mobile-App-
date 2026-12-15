@@ -1,4 +1,4 @@
-// Security rules tests for stats/impact (docs/data-model.md, section 12): the public Impact
+// Security rules tests for stats/impact (docs/data-model.md, section 11.6): the public Impact
 // page. Everyone may read it; a change must name a real event happening in the same write,
 // and the numbers must move by exactly that event.
 import { readFileSync } from 'node:fs';

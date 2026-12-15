@@ -1,3 +1,6 @@
+// When a donation can be created, edited or deleted. firestore.rules checks the same things;
+// these tests keep the app and the rules in step.
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/geo/geo.dart';
 import 'package:food_rescue/features/donations/domain/donation.dart';
@@ -45,24 +48,23 @@ void main() {
   });
 
   group('Donation status, edit and delete', () {
-    Donation make({DonationStatus status = DonationStatus.available, int expiresIn = 5, String? rid}) =>
-        Donation(
-          id: 'd1',
-          donorId: 'u1',
-          donorName: 'Mona',
-          foodType: FoodType.bakery,
-          description: 'Bread',
-          quantity: 3,
-          unit: DonationUnit.bags,
-          expiryTime: h(expiresIn),
-          pickupStart: h(expiresIn - 3),
-          pickupEnd: h(expiresIn - 1),
-          address: 'Zamalek',
-          location: cairo,
-          geohash: encodeGeohash(cairo),
-          status: status,
-          activeReservationId: rid,
-        );
+    Donation make({DonationStatus status = DonationStatus.available, int expiresIn = 5, String? rid}) => Donation(
+      id: 'd1',
+      donorId: 'u1',
+      donorName: 'Mona',
+      foodType: FoodType.bakery,
+      description: 'Bread',
+      quantity: 3,
+      unit: DonationUnit.bags,
+      expiryTime: h(expiresIn),
+      pickupStart: h(expiresIn - 3),
+      pickupEnd: h(expiresIn - 1),
+      address: 'Zamalek',
+      location: cairo,
+      geohash: encodeGeohash(cairo),
+      status: status,
+      activeReservationId: rid,
+    );
 
     test('available past its expiry time shows as expired', () {
       expect(make(expiresIn: -1).statusAt(now), DonationStatus.expired);
@@ -86,11 +88,17 @@ void main() {
 
     test('the parsed enums match the website values', () {
       expect(FoodType.values.map((t) => t.wire), [
-        'cooked_meals', 'bakery', 'fruits_vegetables', 'dairy', 'meat_poultry',
-        'canned_goods', 'dry_goods', 'beverages', 'other',
+        'cooked_meals',
+        'bakery',
+        'fruits_vegetables',
+        'dairy',
+        'meat_poultry',
+        'canned_goods',
+        'dry_goods',
+        'beverages',
+        'other',
       ]);
-      expect(DonationUnit.values.map((u) => u.name),
-          ['meals', 'portions', 'kg', 'pieces', 'boxes', 'bags', 'liters']);
+      expect(DonationUnit.values.map((u) => u.name), ['meals', 'portions', 'kg', 'pieces', 'boxes', 'bags', 'liters']);
     });
   });
 

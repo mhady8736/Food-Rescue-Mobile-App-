@@ -57,10 +57,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       messenger.showSnackBar(SnackBar(content: Text(_hasPassword ? l10n.passwordChanged : l10n.passwordSet)));
       if (mounted) context.pop();
     } on FirebaseAuthException catch (e) {
-      debugPrint('[Password] ${e.code}');
       if (mounted) setState(() => _error = _message(l10n, e));
     } catch (e) {
-      debugPrint('[Password] failed: $e');
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);

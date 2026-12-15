@@ -157,4 +157,5 @@ class AdminRepository {
   };
 }
 
+/// Used only by the admin pages. Having it gives no power: the rules check the claim.
 final adminRepositoryProvider = Provider<AdminRepository>((ref) => AdminRepository(ref.watch(firestoreProvider)));

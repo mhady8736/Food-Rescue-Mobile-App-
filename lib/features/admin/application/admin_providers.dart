@@ -16,18 +16,19 @@ final isAdminProvider = FutureProvider<bool>((ref) {
 });
 
 /// The admin counters, read when the admin area opens (pull to refresh reloads them).
-/// (Each list follows the signed-in account, so logging out closes the streams.)
 final adminCountersProvider = FutureProvider<AdminCounters>((ref) {
   ref.watch(sessionProvider.select((s) => s.authUser?.uid));
   return ref.watch(adminRepositoryProvider).counters();
 });
 
+/// The users table, live. It follows the signed-in account, so logging out closes the stream.
 final adminUsersProvider = StreamProvider<List<AppUser>>((ref) {
   final uid = ref.watch(sessionProvider.select((s) => s.authUser?.uid));
   if (uid == null) return Stream.value(const []);
   return ref.watch(adminRepositoryProvider).watchUsers();
 });
 
+/// The donations table, live. Same as above: it closes on logout.
 final adminDonationsProvider = StreamProvider<List<Donation>>((ref) {
   final uid = ref.watch(sessionProvider.select((s) => s.authUser?.uid));
   if (uid == null) return Stream.value(const []);

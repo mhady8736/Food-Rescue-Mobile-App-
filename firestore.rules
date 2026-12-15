@@ -8,6 +8,7 @@ service cloud.firestore {
 
     // ---------- helpers (section 11.0) ----------
 
+    // Any logged-in account, also one whose email is not confirmed yet.
     function signedIn() {
       return request.auth != null;
     }
@@ -17,10 +18,12 @@ service cloud.firestore {
       return signedIn() && request.auth.token.admin == true;
     }
 
+    // The caller is this user.
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // The document as it will be after this write.
     function incoming() {
       return request.resource.data;
     }
@@ -36,6 +39,7 @@ service cloud.firestore {
         && incoming().keys().hasOnly(required.concat(optional));
     }
 
+    // Same limits as the sign-up form (a modified app can skip the form).
     function validName(name) {
       return name is string && name.trim().size() >= 2 && name.size() <= 100;
     }
@@ -117,6 +121,7 @@ service cloud.firestore {
     // reservation's `reviewed` flag and the donor's notification. Each rule checks the
     // others with getAfter, so none of them can happen alone.
 
+    // Full path of a review, for get / getAfter / exists (same for the other ...Path functions).
     function reviewPath(id) {
       return /databases/$(database)/documents/reviews/$(id);
     }
@@ -234,6 +239,7 @@ service cloud.firestore {
       return /databases/$(database)/documents/reservations/$(id);
     }
 
+    // Where we keep the time of the last reservation (see throttleOk).
     function limitsPath() {
       return /databases/$(database)/documents/users/$(request.auth.uid)/private/limits;
     }
@@ -248,6 +254,7 @@ service cloud.firestore {
       };
     }
 
+    // The caller is the donor or the receiver of this reservation.
     function isParty(r) {
       return signedIn() && (request.auth.uid == r.donorId || request.auth.uid == r.receiverId);
     }
@@ -414,6 +421,7 @@ service cloud.firestore {
         && incoming().phone == get(privatePath).data.get('phone', null);
     }
 
+    // The phone is hidden while pending, and after a cancel.
     function canSeeContacts(rid) {
       let r = get(reservationPath(rid)).data;
       return isParty(r) && r.status in ['confirmed', 'completed'];
@@ -438,6 +446,7 @@ service cloud.firestore {
              && validAdminNotification(notificationId)));
     }
 
+    // Exactly these fields: no room for extra text.
     function notificationFields() {
       return hasFields(['userId', 'fromUserId', 'type', 'params', 'reservationId', 'donationId',
                         'isRead', 'createdAt'], []);
@@ -471,6 +480,7 @@ service cloud.firestore {
          || (n.type == 'reservation_removed' && reservationRemovedNotice(nid, n)));
     }
 
+    // To the donor. Only when the donation is really removed in this write.
     function donationRemovedNotice(nid, n) {
       let d = get(donationPath(n.donationId)).data;
       return n.donationId is string && nid == n.donationId + '_donation_removed'
@@ -479,6 +489,7 @@ service cloud.firestore {
         && d.status != 'removed' && getAfter(donationPath(n.donationId)).data.status == 'removed';
     }
 
+    // To the receiver. Only when an admin really cancels this reservation in this write.
     function reservationRemovedNotice(nid, n) {
       let before = get(reservationPath(n.reservationId)).data;
       let after = getAfter(reservationPath(n.reservationId)).data;
@@ -490,6 +501,7 @@ service cloud.firestore {
         && after.status == 'cancelled' && after.cancelledBy == 'admin';
     }
 
+    // From one side of a reservation to the other, about a step that happens in this write.
     function validReservationNotification(nid) {
       let n = incoming();
       let rPath = reservationPath(n.reservationId);
@@ -560,17 +572,13 @@ service cloud.firestore {
                                   + d.imagePublicId + '[.](jpg|jpeg|png|webp)'));
     }
 
-    // ---------- stats/impact: the public Impact page (section 12) ----------
+    // ---------- stats/impact: the public Impact page (section 11.6) ----------
     // One document with every number the Impact page shows, so opening the page costs ONE
     // read, also for visitors who are not logged in. The app updates it in the same batch
     // as the real event. Each update must name its event, and the rules check that this
     // event really happens in the same write and that the numbers move by exactly it.
     // An event can happen only once (a reservation is completed once, a donation is
     // created once...), so nobody can count anything twice or invent numbers.
-
-    function statsPath() {
-      return /databases/$(database)/documents/stats/impact;
-    }
 
     function userPath(uid) {
       return /databases/$(database)/documents/users/$(uid);
@@ -685,6 +693,7 @@ service cloud.firestore {
         && inside('byFoodType', [d.foodType]) && plus(['byFoodType', d.foodType], -1);
     }
 
+    // Which counter a user belongs to.
     function roleCounter(role) {
       return role == 'donor' ? 'donors' : 'receivers';
     }
@@ -705,6 +714,7 @@ service cloud.firestore {
         && plus([roleCounter(before.role)], after.status == 'active' ? 1 : -1);
     }
 
+    // Phone, email and address. Only the owner and admins can read this document.
     function validPrivateProfile() {
       let data = incoming();
       return hasFields(['email', 'updatedAt'], ['phone', 'address', 'location', 'geohash'])

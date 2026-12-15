@@ -98,4 +98,5 @@ class ReviewRepository {
   }
 }
 
+/// Reads reviews and sends a new one.
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) => ReviewRepository(ref.watch(firestoreProvider)));

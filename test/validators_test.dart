@@ -1,3 +1,5 @@
+// Form checks (same limits as the website and firestore.rules).
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_rescue/core/l10n/generated/app_localizations_en.dart';
 import 'package:food_rescue/core/validation/validators.dart';
