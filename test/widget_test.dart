@@ -25,6 +25,7 @@ Future<void> pumpApp(
   int unread = 0,
   int completed = 0,
   ImpactStats impact = ImpactStats.empty,
+  DateTime? verificationSentAt,
 }) async {
   SharedPreferences.setMockInitialValues(saved);
   final prefs = await SharedPreferences.getInstance();
@@ -46,11 +47,21 @@ Future<void> pumpApp(
         adminUsersProvider.overrideWith((ref) => Stream.value(const [])),
         adminDonationsProvider.overrideWith((ref) => Stream.value(const [])),
         impactProvider.overrideWith((ref) async => impact),
+        if (verificationSentAt != null) verificationEmailSentAtProvider.overrideWith(() => _SentAt(verificationSentAt)),
       ],
       child: const FoodRescueApp(),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _SentAt extends VerificationEmailSentAt {
+  _SentAt(this.at);
+
+  final DateTime at;
+
+  @override
+  DateTime? build() => at;
 }
 
 Session readySession(UserRole role, {int ratingTotal = 0, int ratingCount = 0}) => Session(
@@ -264,6 +275,24 @@ void main() {
       expect(find.text('No completed pickups yet.'), findsOneWidget);
       expect(find.text('No donations shared yet.'), findsOneWidget);
     });
+  });
+
+  testWidgets('verify email: the resend button works again after the countdown', (tester) async {
+    await pumpApp(
+      tester,
+      session: const Session(
+        SessionStage.unverified,
+        user: AppUser(uid: 'u1', name: 'Mona', role: UserRole.donor, status: UserStatus.active),
+      ),
+      verificationSentAt: DateTime.now().subtract(const Duration(seconds: 58)),
+    );
+    OutlinedButton resend() => tester.widget(find.widgetWithText(OutlinedButton, 'Resend link'));
+
+    expect(find.textContaining('Resend link in'), findsOneWidget);
+    // The countdown reads the real clock, the redraw timer runs on the test's clock.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2500)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(resend().onPressed, isNotNull);
   });
 
   testWidgets('a suspended account only sees the suspended page', (tester) async {

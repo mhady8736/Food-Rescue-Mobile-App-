@@ -29,12 +29,16 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   bool _sending = false;
   FormMessage? _message;
 
+  /// What the resend button shows now.
+  int _shownSeconds = 0;
+
   @override
   void initState() {
     super.initState();
-    // Redraw every second so the countdown on the resend button moves.
+    // Redraw when the countdown on the resend button moves. The step to 0 counts too: it is
+    // the one that makes the button work again.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_secondsLeft > 0) setState(() {});
+      if (_secondsLeft != _shownSeconds) setState(() {});
     });
   }
 
@@ -77,8 +81,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _message = null;
     });
     try {
-      await ref.read(authRepositoryProvider)
-          .sendEmailVerification(Localizations.localeOf(context).languageCode);
+      await ref.read(authRepositoryProvider).sendEmailVerification(Localizations.localeOf(context).languageCode);
       ref.read(verificationEmailSentAtProvider.notifier).markSent();
       if (mounted) {
         setState(() => _message = FormMessage(context.l10n.verifySent, tone: FormMessageTone.success));
@@ -95,7 +98,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final l10n = context.l10n;
     final email = ref.watch(sessionProvider).authUser?.email ?? '';
     ref.watch(verificationEmailSentAtProvider);
-    final secondsLeft = _secondsLeft;
+    final secondsLeft = _shownSeconds = _secondsLeft;
 
     return AuthScaffold(
       showBack: false,
@@ -109,11 +112,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        AuthHeader(
-          eyebrow: l10n.verifyEyebrow,
-          title: l10n.verifyTitle,
-          subtitle: l10n.verifyText(email),
-        ),
+        AuthHeader(eyebrow: l10n.verifyEyebrow, title: l10n.verifyTitle, subtitle: l10n.verifyText(email)),
         FormMessage(l10n.verifyWhy, tone: FormMessageTone.info),
         const SizedBox(height: 20),
         if (_message != null) ...[_message!, const SizedBox(height: 14)],
