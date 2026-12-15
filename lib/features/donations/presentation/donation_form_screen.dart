@@ -97,6 +97,9 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
 
   /// The new photo, already shrunk and cleaned (JPEG bytes).
   Uint8List? _newPhoto;
+
+  /// [_newPhoto] once it is online.
+  UploadedPhoto? _uploadedPhoto;
   bool _removeOldPhoto = false;
   bool _preparingPhoto = false;
   double? _uploadProgress;
@@ -212,6 +215,7 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
       if (!mounted) return;
       setState(() {
         _newPhoto = cleaned;
+        _uploadedPhoto = null;
         _removeOldPhoto = false;
       });
     } on PlatformException catch (e) {
@@ -227,6 +231,7 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
 
   void _removePhoto() => setState(() {
     _newPhoto = null;
+    _uploadedPhoto = null;
     _removeOldPhoto = widget.original?.hasPhoto ?? false;
   });
 
@@ -269,21 +274,16 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
     final repo = ref.read(donationRepositoryProvider);
     final photos = ref.read(photoStorageProvider);
 
-    // Remember the old photo now: widget.original comes from a live stream, so
-    // right after the update it already points to the NEW photo.
-    final oldPhotoPath = widget.original?.imagePath;
     setState(() => _saving = true);
-    String? uploadedPath;
     try {
       final id = widget.original?.id ?? repo.newId();
 
-      // 1. Upload the new photo first (under the donor's own folder).
-      String? uploadedUrl;
-      if (_newPhoto != null) {
-        uploadedPath = PhotoStorage.pathFor(uid, id, DateTime.now());
+      // 1. Upload the new photo first, so a donation never points at a missing photo. If
+      // saving fails, "Publish" again reuses the photo that is already online.
+      var uploaded = _uploadedPhoto;
+      if (_newPhoto != null && uploaded == null) {
         setState(() => _uploadProgress = 0);
-        uploadedUrl = await photos.upload(
-          uploadedPath,
+        uploaded = _uploadedPhoto = await photos.upload(
           _newPhoto!,
           onProgress: (p) {
             if (mounted) setState(() => _uploadProgress = p);
@@ -293,23 +293,14 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
 
       // 2. Save the document.
       if (_editing) {
-        final change = uploadedUrl != null
-            ? NewPhoto(uploadedPath!, uploadedUrl)
+        final change = uploaded != null
+            ? NewPhoto(uploaded)
             : _removeOldPhoto
             ? const RemovedPhoto()
             : const KeepPhoto();
         await repo.update(id, draft, change, previousFoodType: widget.original!.foodType);
-        // 3. Only now delete the old photo: the document no longer points to it.
-        if (change is! KeepPhoto && oldPhotoPath != uploadedPath) await photos.deleteQuietly(oldPhotoPath);
       } else {
-        await repo.create(
-          id: id,
-          donorId: uid,
-          donorName: session.user!.name,
-          draft: draft,
-          imagePath: uploadedPath,
-          imageUrl: uploadedUrl,
-        );
+        await repo.create(id: id, donorId: uid, donorName: session.user!.name, draft: draft, photo: uploaded);
       }
 
       if (!mounted) return;
@@ -322,8 +313,6 @@ class _DonationFormState extends ConsumerState<_DonationForm> {
       }
     } catch (e) {
       debugPrint('[DonationForm] save failed: $e');
-      // The document wasn't saved: don't leave the uploaded photo behind.
-      await photos.deleteQuietly(uploadedPath);
       if (mounted) setState(() => _error = friendlyError(l10n, e));
     } finally {
       if (mounted) {

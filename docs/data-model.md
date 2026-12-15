@@ -62,8 +62,8 @@ Only the owner can write it; the owner and admins can read it. *(Step 7: after s
 | `description` | string | 3–1000 chars. |
 | `quantity` | number | > 0 and ≤ 100000. |
 | `unit` | string | `meals`, `portions`, `kg`, `pieces`, `boxes`, `bags`, `liters`. |
-| `imagePath` | string? | Storage path `donations/{donorId}/{donationId}/photo_{millis}.jpg`. The donor's uid in the path is how `storage.rules` knows the owner; a new name per upload means a photo is never overwritten. |
-| `imageUrl` | string? | Download URL of that photo (saved, so lists don't have to look it up). |
+| `imagePublicId` | string? | The photo's id at Cloudinary (`public_id`). Always together with `imageUrl`. |
+| `imageUrl` | string? | The photo's link (`secure_url`). The rules accept only `https://res.cloudinary.com/hfjoihyp/image/upload/v…/{imagePublicId}.(jpg\|jpeg\|png\|webp)`. |
 | `expiryTime` | timestamp | Must be in the future when the donation is created. |
 | `pickupStart` | timestamp | Must be before `pickupEnd`. |
 | `pickupEnd` | timestamp | Must be ≤ `expiryTime`. |
@@ -79,10 +79,12 @@ Only the owner can write it; the owner and admins can read it. *(Step 7: after s
 
 **`activeReservationId`.** Reserving is a transaction: read the donation, check it is `available`, not expired and has no active reservation, then set `status = reserved` and `activeReservationId` while creating the reservation. Two receivers can never get the same food.
 
-**The photo (Step 5).** Before upload, the phone shrinks it to at most 1600 px, turns it upright and removes all metadata (EXIF with the GPS location, camera, date), then saves it as JPEG, at most 5 MB (same limits as the website's `lib/uploads.ts`). Order of writes, so a failure never leaves a donation pointing at a missing file:
-- *add:* upload the photo → create the document (if that fails, delete the photo);
-- *replace / remove:* upload the new photo → update the document → delete the old photo;
-- *delete:* delete the document → delete its photo.
+**The photo (Steps 5 and 9).** Only JPG, PNG and WEBP are taken. Before upload, the phone shrinks it to at most 1600 px, turns it upright and removes all metadata (EXIF with the GPS location, camera, date), then saves it as JPEG, at most 5 MB (same limits as the website's `lib/uploads.ts`). Order of writes, so a failure never leaves a donation pointing at a missing file:
+- *add:* upload the photo → create the document;
+- *replace / remove:* upload the new photo → update the document;
+- *delete:* delete the document.
+
+The app never deletes a photo (that needs the Cloudinary secret). Photos left over by these steps are removed by `scripts/admin/cleanup-cloudinary.mjs` (section 13).
 
 **Expiry without a server.** The website has a job that marks old donations `expired`. We don't have one, so the app treats `status == available && expiryTime <= now` as expired. Queries always add `expiryTime > now`. The donor's app may also write `expired` when it sees one (optional).
 
@@ -230,12 +232,12 @@ The emulators can also run Functions on this PC for free. Only the real deployme
 | `User.ratingAverage` | `ratingTotal` + `ratingCount` |
 | `Donation` | `donations/{id}` + `donorName`, `geohash`, `activeReservationId` |
 | `Donation.lat/lng` | `location` (geopoint) + `geohash` |
-| `Donation.imageFile` | `imagePath` + `imageUrl` (Cloud Storage) |
+| `Donation.imageFile` | `imagePublicId` + `imageUrl` (Cloudinary) |
 | `Reservation` | `reservations/{id}` + names, `donation` snapshot, `reviewed`, `contacts` subcollection |
 | `Review` (unique reservationId+reviewerId) | `reviews/{reservationId}` |
 | `Notification` (`message`, `params` JSON) | `notifications/{id}` (`params` map, text built on the phone) |
 | `EmailCode`, `RateLimitHit` | Not needed (Firebase Auth; App Check later) |
-| `onDelete: Restrict/Cascade` | Statuses instead of deletes; a donor may delete their own unreserved donation (and its photo) |
+| `onDelete: Restrict/Cascade` | Statuses instead of deletes; a donor may delete their own unreserved donation (its photo is cleaned up later) |
 
 ---
 
@@ -589,28 +591,38 @@ The real protection is that they can't be reserved.
 
 ---
 
-## 13. Photo uploads: Cloud Storage and the plan question
+## 13. Photos: Cloudinary
 
-**Now:** we develop with the **Storage emulator** (port 9199). It is free, needs no plan and runs on this PC. `storage.rules` (Step 5) allows only donation photos: upload into your own folder `donations/{uid}/…` as a verified, active donor (read from Firestore), JPEG or WEBP, at most 5 MB, never overwriting; any signed-in user can view; only the owner deletes. Everything else is denied.
+**Decided in Step 9:** photos are on **Cloudinary** (free plan, no card), not in Firebase Storage. A new project can only create its Storage bucket on the Blaze plan, and we stay on Spark.
 
-**The real Firebase Storage needs the Blaze plan for our project.** Since October 2024, a project can only create its default Storage bucket while it is on Blaze. Our project `food-rescue-cd0ad` is new and has no bucket, so on Spark the console only offers "Upgrade". Also, since February 2026, Spark projects have lost access even to their old `*.appspot.com` buckets. (Source: Firebase FAQ, "Changes to Cloud Storage for Firebase announced Sept 2024".)
+**Upload.** The app sends the cleaned photo to the cloud `hfjoihyp` with the **unsigned** preset `food_rescue_unsigned` (folder `food-rescue/donations`, unique name, no overwrite) and saves `secure_url` and `public_id` in the donation. The code is behind the `PhotoStorage` interface (`lib/features/donations/data/`), so changing the host later means one new class and one line in the rules.
 
-Options for when we go live:
+**Debug builds** use the Firebase emulators, but Cloudinary has no emulator: their photos go to the real account too. They are in no real donation, so the cleanup script removes them.
 
-| | A. Blaze + budget alert (recommended) | B. Another image host (e.g. Cloudinary free tier) | C. Small photos inside Firestore |
-|---|---|---|---|
-| How | Upgrade to Blaze and create the bucket in `us-central1`, `us-east1` or `us-west1`. Those regions keep a no-cost quota (about 5 GB stored, plus a free monthly quota of uploads, downloads and data transfer), which is far more than we need. | The app uploads to the other service and stores its URL in `imageUrl`. | Compress to about 100 KB and save the bytes in a separate document (Firestore's limit is 1 MB per document). |
-| Security | `storage.rules` checks the uploader is the donor, the file is an image and under the size limit, using the same Firebase Auth. | Firebase rules don't apply. Unsigned uploads let **anyone** upload to our account. Signed uploads need a server (a Function, so Blaze again). | Firestore rules apply. |
-| Cost | Free inside the quota. Needs a credit card. A budget alert **only emails** and does not stop spending. | Free inside their quota, with no card. | Free, but every photo view counts as reads and bandwidth. |
-| Effort later | None: the code we write against the emulator works as is. | A second SDK and account, and different rules. | Extra code, and the photos are lower quality. |
+**What is protected, and what is not**
+- `firestore.rules` accept only links to our own Cloudinary account, and only together with their own public id. Nobody can make the app load an image from another server.
+- The cloud name and preset are inside the app, so anyone who takes them out of the APK can upload files to our account. This is how unsigned uploads work. Limit the damage in the Cloudinary console (preset: allowed formats `jpg,png,webp` and a maximum file size) and watch the usage. The full fix is signed uploads, which need a small server.
+- Photo links are public: anyone with the exact link can open the photo.
+- The API secret is never in the app or in git. It is only in `D:\dev\secrets\cloudinary.json`.
 
-**Recommendation: A.**
-- The same upgrade also unlocks push notifications (11.3) later.
-- The code we build against the emulator now needs no change.
+**Cleanup.** `node scripts/admin/cleanup-cloudinary.mjs` lists the photos in the folder and compares them with the links in `donations` and in the reservations' saved copies. Unused photos older than 24 hours are deleted only with `--delete`; without it, the script only shows the list.
 
-On Blaze, also:
-- set a budget alert (for example $1);
-- keep the size limit in the rules (for example 2 MB, images only);
-- turn on App Check.
+---
 
-Until we upgrade, everything works on the emulator, so the plan decision can wait until the first real deployment. Nothing has been changed in the Firebase project.
+## 14. Map tiles: before a public launch
+
+**TODO (production).** The maps use OpenStreetMap's own tile servers (`tile.openstreetmap.org`). The app follows their rules: it identifies itself as `com.foodrescue.food_rescue` and shows the attribution. That is fine for testing and light use, but those servers are run by volunteers, promise nothing, and may block a busy app. Before a public launch, switch to a provider made for apps, for example **MapTiler** or **Stadia Maps**. In the app, `osmTileUrl` and the attribution in `lib/shared/widgets/osm_map.dart` change. The provider's key ends up in the APK, so limit it in their dashboard.
+
+---
+
+## 15. Debug and release builds
+
+| | Debug / profile | Release |
+|---|---|---|
+| Firebase | Local emulators | Real project `food-rescue-cd0ad` |
+| Photos | Cloudinary | Cloudinary |
+| Signing key | Android debug key | Upload key (`android/key.properties`, not in git) |
+
+The switch is `kReleaseMode` in `lib/core/firebase/firebase_bootstrap.dart`, so a release build can't use the emulators by accident. To run a debug build against the real project: `flutter run --dart-define=USE_FIREBASE_EMULATORS=false`.
+
+Deploy the rules and indexes with `firebase deploy --only firestore:rules,firestore:indexes --project food-rescue-cd0ad`.

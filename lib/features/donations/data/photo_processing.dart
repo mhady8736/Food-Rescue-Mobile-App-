@@ -15,7 +15,25 @@ class PhotoTooBigException implements Exception {
   const PhotoTooBigException();
 }
 
-/// Makes a photo safe and small before it leaves the phone:
+/// Not a JPG, PNG or WEBP.
+class PhotoTypeException implements Exception {
+  const PhotoTypeException();
+}
+
+/// The only photo types the app takes.
+enum PhotoType { jpg, png, webp }
+
+/// The real type, read from the first bytes: a file name can lie. Null for anything else.
+PhotoType? photoTypeOf(Uint8List b) {
+  bool has(int at, List<int> bytes) =>
+      b.length >= at + bytes.length && Iterable<int>.generate(bytes.length).every((i) => b[at + i] == bytes[i]);
+  if (has(0, const [0xFF, 0xD8, 0xFF])) return PhotoType.jpg;
+  if (has(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return PhotoType.png;
+  if (has(0, 'RIFF'.codeUnits) && has(8, 'WEBP'.codeUnits)) return PhotoType.webp;
+  return null;
+}
+
+/// Makes a photo (JPG, PNG or WEBP) safe and small before it leaves the phone:
 /// 1. turns it the right way up (phones often save it sideways plus an "orientation" tag);
 /// 2. shrinks it so the longest side is at most [maxPhotoSide];
 /// 3. removes ALL metadata: EXIF (GPS location, camera, date), ICC and text chunks;
@@ -23,6 +41,7 @@ class PhotoTooBigException implements Exception {
 ///
 /// Slow for big photos, so the app runs it in the background with [processPhotoInBackground].
 Uint8List processPhoto(Uint8List input) {
+  if (photoTypeOf(input) == null) throw const PhotoTypeException();
   final decoded = img.decodeImage(input);
   if (decoded == null) throw const PhotoUnreadableException();
 

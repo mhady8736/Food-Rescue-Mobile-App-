@@ -56,13 +56,14 @@ class DefaultFirebaseOptions {
     projectId: 'food-rescue-cd0ad',
     storageBucket: 'food-rescue-cd0ad.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDdfYtiClPiPqSYiZVnFQ24BAdryhiQSM4',
     appId: '1:162086625299:ios:51c03c65ac1071fe039fe6',
     messagingSenderId: '162086625299',
     projectId: 'food-rescue-cd0ad',
     storageBucket: 'food-rescue-cd0ad.firebasestorage.app',
+    androidClientId: '162086625299-5ci85ushnor26imnur3rrch36757n0lb.apps.googleusercontent.com',
+    iosClientId: '162086625299-qvk2k0vcp9606ckgbel0fi5esmkpqff0.apps.googleusercontent.com',
     iosBundleId: 'com.foodrescue.foodRescue',
   );
 }

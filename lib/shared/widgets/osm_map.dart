@@ -7,13 +7,16 @@ import '../../core/geo/geo.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 
+// TODO(production): before a public launch, move to a tile provider made for apps (MapTiler
+// or Stadia Maps, both have a free plan). OSM's own servers may block a busy app without
+// notice. Change [osmTileUrl] and the attribution (docs/data-model.md, section 14).
+
 /// OpenStreetMap pieces shared by every map in the app (same tiles as the website).
 ///
 /// No API key. OSM's tile servers ask apps to:
 /// * send an identifying User-Agent (userAgentPackageName below);
 /// * show "© OpenStreetMap contributors" on the map, linked to the copyright page;
-/// * keep usage light. For a public launch we should move to a tile provider
-///   with a free plan (e.g. MapTiler or Stadia): only [osmTileUrl] changes.
+/// * keep usage light.
 const osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const osmMaxZoom = 19.0;
 
@@ -26,11 +29,8 @@ extension LatLngToGeoPoint on LatLng {
 }
 
 /// The map tiles layer.
-TileLayer osmTileLayer() => TileLayer(
-  urlTemplate: osmTileUrl,
-  userAgentPackageName: 'com.foodrescue.food_rescue',
-  maxNativeZoom: 19,
-);
+TileLayer osmTileLayer() =>
+    TileLayer(urlTemplate: osmTileUrl, userAgentPackageName: 'com.foodrescue.food_rescue', maxNativeZoom: 19);
 
 /// The required "© OpenStreetMap contributors" label (tap opens the license page).
 class OsmAttribution extends StatelessWidget {
@@ -43,10 +43,8 @@ class OsmAttribution extends StatelessWidget {
       foregroundColor: AppColors.ink,
       alignment: AlignmentDirectional.bottomEnd.resolve(Directionality.of(context)),
       text: '© ${context.l10n.mapAttribution}',
-      onTap: () => launchUrl(
-        Uri.parse('https://www.openstreetmap.org/copyright'),
-        mode: LaunchMode.externalApplication,
-      ),
+      onTap: () =>
+          launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'), mode: LaunchMode.externalApplication),
     );
   }
 }
@@ -72,14 +70,7 @@ class MapPin extends StatelessWidget {
 
 /// A Marker whose pin tip (bottom centre) sits on the point.
 Marker pinMarker(GeoPoint2 point, {Widget child = const MapPin(), double size = 44, Key? key}) =>
-    Marker(
-      key: key,
-      point: point.latLng,
-      width: size,
-      height: size,
-      alignment: Alignment.topCenter,
-      child: child,
-    );
+    Marker(key: key, point: point.latLng, width: size, height: size, alignment: Alignment.topCenter, child: child);
 
 /// "You are here": a blue dot.
 Marker meMarker(GeoPoint2 point, String label) => Marker(

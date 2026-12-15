@@ -1,19 +1,12 @@
 {
-  "_comment": "Test emulators, separate from the dev ones. The tests load ../firestore.rules and ../storage.rules themselves; storage.placeholder.rules only lets the Storage emulator start.",
+  "_comment": "Test emulators, separate from the dev ones. The tests load ../firestore.rules themselves.",
   "firestore": {},
-  "storage": {
-    "rules": "storage.placeholder.rules"
-  },
   "emulators": {
     "singleProjectMode": true,
     "firestore": {
       "host": "127.0.0.1",
       "port": 8180,
       "websocketPort": 9160
-    },
-    "storage": {
-      "host": "127.0.0.1",
-      "port": 9299
     },
     "hub": {
       "port": 4410

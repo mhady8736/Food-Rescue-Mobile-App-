@@ -1,4 +1,4 @@
-# Starts the Firebase Local Emulator Suite (Auth, Firestore, Storage) for development.
+# Starts the Firebase Local Emulator Suite (Auth, Firestore) for development.
 # Data is loaded from ./emulator-data at start and saved back there when you stop (Ctrl+C),
 # so test accounts and documents survive restarts. The folder is not committed to git.
 #

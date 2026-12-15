@@ -66,6 +66,7 @@ secrets/
 service-account*.json
 serviceAccountKey*.json
 *credentials*.json
+cloudinary.json
 *.pem
 *.p12
 .runtimeconfig.json

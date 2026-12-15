@@ -49,9 +49,17 @@ void main() {
   });
 
   test('a file that is not a photo is refused', () {
-    expect(
-      () => processPhoto(Uint8List.fromList(List.filled(100, 7))),
-      throwsA(isA<PhotoUnreadableException>()),
-    );
+    expect(() => processPhoto(Uint8List.fromList(List.filled(100, 7))), throwsA(isA<PhotoTypeException>()));
+  });
+
+  test('a damaged JPG is refused', () {
+    expect(() => processPhoto(Uint8List.fromList([0xFF, 0xD8, 0xFF, ...List.filled(100, 7)])), throwsA(anything));
+  });
+
+  test('JPG, PNG and WEBP only: a GIF or BMP is refused', () {
+    final image = img.Image(width: 8, height: 8);
+    expect(img.decodeJpg(processPhoto(img.encodePng(image))), isNotNull);
+    expect(() => processPhoto(img.encodeGif(image)), throwsA(isA<PhotoTypeException>()));
+    expect(() => processPhoto(img.encodeBmp(image)), throwsA(isA<PhotoTypeException>()));
   });
 }

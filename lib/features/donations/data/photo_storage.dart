@@ -1,58 +1,45 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
-/// Uploads and deletes donation photos in Cloud Storage.
-///
-/// Path: `donations/{donorUid}/{donationId}/photo_{millis}.jpg`.
-/// * The uid in the path is how storage.rules knows who owns the file.
-/// * A new name for every upload: the old and the new photo never overwrite each
-///   other, so replacing a photo is "upload new → save the document → delete old".
-class PhotoStorage {
-  PhotoStorage(this._storage);
+import 'cloudinary_photo_storage.dart';
 
-  final FirebaseStorage _storage;
+/// A photo that is now online: where to show it from, and its id at the photo host.
+/// Both are saved in the donation (`imageUrl`, `imagePublicId`).
+class UploadedPhoto {
+  const UploadedPhoto({required this.url, required this.publicId});
 
-  static String pathFor(String donorUid, String donationId, DateTime now) =>
-      'donations/$donorUid/$donationId/photo_${now.millisecondsSinceEpoch}.jpg';
-
-  /// Uploads [jpeg] and returns its download URL. [onProgress] gets 0.0 … 1.0.
-  Future<String> upload(
-    String path,
-    Uint8List jpeg, {
-    required ValueChanged<double> onProgress,
-  }) async {
-    final ref = _storage.ref(path);
-    final task = ref.putData(jpeg, SettableMetadata(contentType: 'image/jpeg'));
-    final sub = task.snapshotEvents.listen((s) {
-      if (s.totalBytes > 0) onProgress(s.bytesTransferred / s.totalBytes);
-    });
-    try {
-      await task.timeout(const Duration(minutes: 2));
-      onProgress(1);
-      return await ref.getDownloadURL();
-    } finally {
-      await sub.cancel();
-    }
-  }
-
-  /// Deletes a photo. Never throws: a leftover file is not worth an error message
-  /// (the donation itself is already saved or deleted at this point).
-  Future<void> deleteQuietly(String? path) async {
-    if (path == null || path.isEmpty) return;
-    try {
-      await _storage.ref(path).delete().timeout(const Duration(seconds: 15));
-    } catch (e) {
-      debugPrint('[PhotoStorage] could not delete $path: $e');
-    }
-  }
+  final String url;
+  final String publicId;
 }
 
-final firebaseStorageProvider = Provider<FirebaseStorage>((ref) => FirebaseStorage.instance);
+/// Where donation photos are kept. The rest of the app only knows this interface, so
+/// moving to another photo host means writing one new class (and updating the URL check
+/// in firestore.rules).
+///
+/// There is no "delete": deleting at Cloudinary needs the API secret, which must never be
+/// in an app. Photos that nothing points to any more are removed by
+/// scripts/admin/cleanup-cloudinary.mjs.
+abstract interface class PhotoStorage {
+  /// Uploads a photo already prepared by `processPhoto` (small, upright, no metadata).
+  /// [onProgress] gets 0.0 … 1.0. Throws [PhotoUploadException] if the host refuses it.
+  Future<UploadedPhoto> upload(Uint8List bytes, {required void Function(double) onProgress});
+}
 
-final photoStorageProvider = Provider<PhotoStorage>(
-  (ref) => PhotoStorage(ref.watch(firebaseStorageProvider)),
-);
+/// The photo host refused the upload or sent an answer we can't use.
+class PhotoUploadException implements Exception {
+  const PhotoUploadException(this.details);
+
+  /// For the debug log only, never shown to the user.
+  final String details;
+
+  @override
+  String toString() => 'PhotoUploadException: $details';
+}
+
+final photoStorageProvider = Provider<PhotoStorage>((ref) {
+  final storage = CloudinaryPhotoStorage();
+  ref.onDispose(storage.close);
+  return storage;
+});

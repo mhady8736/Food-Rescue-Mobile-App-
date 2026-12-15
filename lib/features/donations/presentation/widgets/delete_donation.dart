@@ -5,10 +5,10 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/donation_repository.dart';
-import '../../data/photo_storage.dart';
 import '../../domain/donation.dart';
 
-/// Asks "Delete this donation?", deletes the document, then its photo.
+/// Asks "Delete this donation?", then deletes the document.
+/// Its photo is removed later by scripts/admin/cleanup-cloudinary.mjs (the app can't delete photos).
 /// Returns true when it was deleted.
 Future<bool> confirmAndDeleteDonation(BuildContext context, WidgetRef ref, Donation donation) async {
   final l10n = context.l10n;
@@ -33,8 +33,6 @@ Future<bool> confirmAndDeleteDonation(BuildContext context, WidgetRef ref, Donat
 
   try {
     await ref.read(donationRepositoryProvider).delete(donation.id, donation.foodType);
-    // The document is gone, so nothing points to the photo any more.
-    await ref.read(photoStorageProvider).deleteQuietly(donation.imagePath);
     messenger.showSnackBar(SnackBar(content: Text(l10n.donationDeleted)));
     return true;
   } catch (e) {

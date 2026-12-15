@@ -174,14 +174,14 @@ service cloud.firestore {
              ['donorId', 'donorName', 'foodType', 'description', 'quantity', 'unit',
               'expiryTime', 'pickupStart', 'pickupEnd', 'address', 'location', 'geohash',
               'status', 'activeReservationId', 'createdAt', 'updatedAt'],
-             ['imagePath', 'imageUrl', 'notes'])
+             ['imagePublicId', 'imageUrl', 'notes'])
         && incoming().donorId == request.auth.uid
         && incoming().donorName == me().name
         && incoming().status == 'available'
         && incoming().activeReservationId == null
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && validDonationContent(donationId);
+        && validDonationContent();
 
       allow update: if (isOwner(resource.data.donorId) && verified() && isActive() && (
           // 1. Edit: only while available and not reserved. Who, status and dates of
@@ -191,10 +191,10 @@ service cloud.firestore {
             && resource.data.expiryTime > request.time
             && onlyChanges(['foodType', 'description', 'quantity', 'unit', 'expiryTime',
                             'pickupStart', 'pickupEnd', 'address', 'location', 'geohash',
-                            'imagePath', 'imageUrl', 'notes', 'updatedAt'])
-            && incoming().keys().hasOnly(resource.data.keys().concat(['imagePath', 'imageUrl', 'notes']))
+                            'imagePublicId', 'imageUrl', 'notes', 'updatedAt'])
+            && incoming().keys().hasOnly(resource.data.keys().concat(['imagePublicId', 'imageUrl', 'notes']))
             && incoming().updatedAt == request.time
-            && validDonationContent(donationId))
+            && validDonationContent())
           // 2. Tidy-up (11.5): mark an available donation `expired` once its time has passed.
        || (resource.data.status == 'available'
             && resource.data.activeReservationId == null
@@ -523,7 +523,7 @@ service cloud.firestore {
     }
 
     // The fields a donor types, checked on create and on every edit.
-    function validDonationContent(donationId) {
+    function validDonationContent() {
       let d = incoming();
       return d.foodType in ['cooked_meals', 'bakery', 'fruits_vegetables', 'dairy', 'meat_poultry',
                             'canned_goods', 'dry_goods', 'beverages', 'other']
@@ -541,18 +541,23 @@ service cloud.firestore {
         && d.expiryTime > request.time
         && d.pickupStart < d.pickupEnd
         && d.pickupEnd <= d.expiryTime
-        && validDonationPhoto(d, donationId);
+        && validDonationPhoto(d);
     }
 
-    // The photo: none, or both fields, pointing at the donor's own folder for this donation.
-    function validDonationPhoto(d, donationId) {
-      let hasPath = 'imagePath' in d && d.imagePath != null;
+    // The photo: none, or both fields. The link must be a photo in OUR Cloudinary account
+    // (so nobody can make the app load a picture or a tracker from another server), and it
+    // must be the link of that same public id. The id allows no characters that mean
+    // something in a regular expression, so it is safe to build the pattern from it.
+    function validDonationPhoto(d) {
+      let hasId   = 'imagePublicId' in d && d.imagePublicId != null;
       let hasUrl  = 'imageUrl' in d && d.imageUrl != null;
-      return (!hasPath && !hasUrl)
-        || (hasPath && hasUrl
-            && d.imagePath is string && d.imageUrl is string
-            && d.imageUrl.size() <= 2000
-            && d.imagePath.matches('donations/' + d.donorId + '/' + donationId + '/photo_[0-9]+[.]jpg'));
+      return (!hasId && !hasUrl)
+        || (hasId && hasUrl
+            && d.imagePublicId is string && d.imageUrl is string
+            && d.imagePublicId.size() <= 200
+            && d.imagePublicId.matches('[A-Za-z0-9_/-]+')
+            && d.imageUrl.matches('https://res[.]cloudinary[.]com/hfjoihyp/image/upload/v[0-9]+/'
+                                  + d.imagePublicId + '[.](jpg|jpeg|png|webp)'));
     }
 
     // ---------- stats/impact: the public Impact page (section 12) ----------

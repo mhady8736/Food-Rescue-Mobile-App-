@@ -735,6 +735,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get photoWrongType => 'Only JPG, PNG and WEBP photos can be used.';
+
+  @override
+  String get photoUploadFailed =>
+      'The photo couldn\'t be uploaded. Please try again.';
+
+  @override
   String get photoUnreadable =>
       'This file couldn\'t be read as a photo. Try another one.';
 

@@ -5,7 +5,9 @@
   "description": "One-off admin tools that run on a trusted computer (never inside the app).",
   "scripts": {
     "set-admin": "node set-admin.mjs",
-    "rebuild-impact": "node rebuild-impact.mjs"
+    "rebuild-impact": "node rebuild-impact.mjs",
+    "cleanup-cloudinary": "node cleanup-cloudinary.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "firebase-admin": "^13.6.0"

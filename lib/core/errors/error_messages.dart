@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' show ClientException;
 
 import '../../features/admin/domain/admin_models.dart';
 import '../../features/donations/data/photo_processing.dart';
+import '../../features/donations/data/photo_storage.dart';
 import '../../features/reservations/domain/reservation.dart';
 import '../../features/reviews/domain/review.dart';
 import '../l10n/l10n.dart';
@@ -14,7 +16,7 @@ import 'offline_exception.dart';
 /// Turns any error into one short, friendly, translated sentence for the user.
 /// The technical details only go to the debug log.
 String friendlyError(AppLocalizations l10n, Object error) {
-  if (error is TimeoutException || error is SocketException || error is OfflineException) {
+  if (error is TimeoutException || error is SocketException || error is ClientException || error is OfflineException) {
     return l10n.errorNoInternet;
   }
   if (error is ReservationException) {
@@ -42,6 +44,8 @@ String friendlyError(AppLocalizations l10n, Object error) {
   }
   if (error is PhotoTooBigException) return l10n.photoTooBig(maxPhotoBytes ~/ (1024 * 1024));
   if (error is PhotoUnreadableException) return l10n.photoUnreadable;
+  if (error is PhotoTypeException) return l10n.photoWrongType;
+  if (error is PhotoUploadException) return l10n.photoUploadFailed;
 
   if (error is GoogleSignInException) {
     return switch (error.code) {
@@ -77,11 +81,9 @@ String friendlyError(AppLocalizations l10n, Object error) {
   if (error is FirebaseException) {
     return switch (error.code) {
       'unavailable' || 'deadline-exceeded' || 'network-request-failed' => l10n.errorNoInternet,
-      // Firestore says "permission-denied", Storage says "unauthorized".
-      'permission-denied' || 'unauthorized' => l10n.errorForbidden,
+      'permission-denied' => l10n.errorForbidden,
       // Firestore "not-found" (updating a document that was deleted meanwhile).
       'not-found' when error.plugin == 'cloud_firestore' => l10n.errorDonationNotFound,
-      'retry-limit-exceeded' => l10n.errorNoInternet,
       _ when _looksOffline(error.message) => l10n.errorNoInternet,
       _ => l10n.errorGeneric,
     };
@@ -97,6 +99,5 @@ final _offlineHints = RegExp(
 
 bool _looksOffline(String? message) => message != null && _offlineHints.hasMatch(message);
 
-/// True when Firestore or Storage refused the request because of the security rules.
-bool isPermissionDenied(Object error) =>
-    error is FirebaseException && (error.code == 'permission-denied' || error.code == 'unauthorized');
+/// True when Firestore refused the request because of the security rules.
+bool isPermissionDenied(Object error) => error is FirebaseException && error.code == 'permission-denied';

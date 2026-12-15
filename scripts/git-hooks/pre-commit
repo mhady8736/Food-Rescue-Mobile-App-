@@ -1,17 +1,26 @@
 #!/bin/sh
-# Refuses a commit that would add a Firebase/Google service-account key or a
-# private key, whatever the file is called. Keys belong in D:\dev\secrets,
+# Refuses a commit that would add a Firebase/Google service-account key, a private key
+# or the Cloudinary API secret (whatever the file is called), or the Android signing
+# files. Keys belong in D:\dev\secrets,
 # outside this project. Enabled with: git config core.hooksPath scripts/git-hooks
 
 found=0
 for f in $(git diff --cached --name-only --diff-filter=ACM); do
+  case "$f" in
+    *.jks | *.keystore | *key.properties | secrets/* | */secrets/*)
+      echo "pre-commit: BLOCKED $f: signing files and secrets never go into git." >&2
+      found=1
+      continue
+      ;;
+  esac
   content=$(git show ":$f" 2>/dev/null)
   # A real key file has BOTH the service_account type and a private_key field,
   # or a PEM private-key block. Docs that only mention the words pass.
   if { printf '%s' "$content" | grep -qE '"type"[[:space:]]*:[[:space:]]*"service_account"' &&
        printf '%s' "$content" | grep -qE '"private_key"[[:space:]]*:'; } ||
-     printf '%s' "$content" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
-    echo "pre-commit: BLOCKED $f: it looks like a service-account or private key." >&2
+     printf '%s' "$content" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' ||
+     printf '%s' "$content" | grep -qE '"api_secret"[[:space:]]*:[[:space:]]*"[A-Za-z0-9_-]{20,}"|cloudinary://[0-9]+:'; then
+    echo "pre-commit: BLOCKED $f: it looks like a service-account key, a private key or the Cloudinary secret." >&2
     found=1
   fi
 done

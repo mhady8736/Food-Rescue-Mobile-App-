@@ -5,6 +5,7 @@ import '../../../core/firebase/firebase_providers.dart';
 import '../../../core/geo/geo.dart';
 import '../../impact/data/impact_writes.dart';
 import '../domain/donation.dart';
+import 'photo_storage.dart';
 
 /// Reads and writes `donations/{id}`. The rules in firestore.rules decide what is
 /// allowed; the app only repeats the checks to show friendly messages.
@@ -22,8 +23,7 @@ class DonationRepository {
 
   CollectionReference<Map<String, dynamic>> get _col => _db.collection('donations');
 
-  /// A new id, made on the phone. The photo is uploaded under this id before the
-  /// document exists.
+  /// A new id, made on the phone.
   String newId() => _col.doc().id;
 
   static List<Donation> _parse(QuerySnapshot<Map<String, dynamic>> snap) => [
@@ -65,8 +65,7 @@ class DonationRepository {
     required String donorId,
     required String donorName,
     required DonationDraft draft,
-    String? imagePath,
-    String? imageUrl,
+    UploadedPhoto? photo,
   }) {
     final fields = draft.toEditableFields();
     return (_db.batch()
@@ -74,8 +73,8 @@ class DonationRepository {
             'donorId': donorId,
             'donorName': donorName,
             ...fields,
-            'imagePath': ?imagePath,
-            'imageUrl': ?imageUrl,
+            'imagePublicId': ?photo?.publicId,
+            'imageUrl': ?photo?.url,
             'status': DonationStatus.available.name,
             'activeReservationId': null,
             'createdAt': FieldValue.serverTimestamp(),
@@ -99,8 +98,8 @@ class DonationRepository {
         ...draft.toEditableFields(),
         ...switch (photo) {
           KeepPhoto() => const <String, Object?>{},
-          NewPhoto(:final path, :final url) => {'imagePath': path, 'imageUrl': url},
-          RemovedPhoto() => {'imagePath': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
+          NewPhoto(:final photo) => {'imagePublicId': photo.publicId, 'imageUrl': photo.url},
+          RemovedPhoto() => {'imagePublicId': FieldValue.delete(), 'imageUrl': FieldValue.delete()},
         },
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -129,10 +128,9 @@ class KeepPhoto extends PhotoChange {
 }
 
 class NewPhoto extends PhotoChange {
-  const NewPhoto(this.path, this.url);
+  const NewPhoto(this.photo);
 
-  final String path;
-  final String url;
+  final UploadedPhoto photo;
 }
 
 class RemovedPhoto extends PhotoChange {

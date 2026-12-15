@@ -750,6 +750,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get photoWrongType => 'يمكن استخدام صور JPG وPNG وWEBP فقط.';
+
+  @override
+  String get photoUploadFailed => 'تعذّر رفع الصورة. حاول مرة أخرى.';
+
+  @override
   String get photoUnreadable => 'تعذّرت قراءة هذا الملف كصورة. جرّب صورة أخرى.';
 
   @override

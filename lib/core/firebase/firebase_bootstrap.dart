@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
@@ -11,14 +10,14 @@ import '../../firebase_options.dart';
 /// * Debug and profile builds use the **Local Emulator Suite** on this PC (free, safe to break).
 /// * Release builds use the **real** Firebase project.
 ///
+/// Photos are the exception: Cloudinary has no emulator, so every build uploads to the real
+/// one. (Photos from debug builds are in no real donation, so the cleanup script removes them.)
+///
 /// Override when needed:
 ///   flutter run --dart-define=USE_FIREBASE_EMULATORS=false           (debug against real Firebase)
 ///   flutter run --dart-define=FIREBASE_EMULATOR_HOST=192.168.1.20    (real phone on the same Wi-Fi)
 abstract final class FirebaseEnv {
-  static const useEmulators = bool.fromEnvironment(
-    'USE_FIREBASE_EMULATORS',
-    defaultValue: !kReleaseMode,
-  );
+  static const useEmulators = bool.fromEnvironment('USE_FIREBASE_EMULATORS', defaultValue: !kReleaseMode);
 
   static const _hostOverride = String.fromEnvironment('FIREBASE_EMULATOR_HOST');
 
@@ -31,7 +30,6 @@ abstract final class FirebaseEnv {
   // Same ports as firebase.json.
   static const authPort = 9099;
   static const firestorePort = 8080;
-  static const storagePort = 9199;
 }
 
 /// Connects the app to Firebase. Called once in main() before runApp().
@@ -42,7 +40,6 @@ Future<void> initFirebase() async {
     final host = FirebaseEnv.emulatorHost;
     await FirebaseAuth.instance.useAuthEmulator(host, FirebaseEnv.authPort);
     FirebaseFirestore.instance.useFirestoreEmulator(host, FirebaseEnv.firestorePort);
-    await FirebaseStorage.instance.useStorageEmulator(host, FirebaseEnv.storagePort);
     // No offline cache with the emulators: emulator data is often reset, and a cache
     // would keep showing documents that no longer exist.
     FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);

@@ -105,7 +105,7 @@ class Donation {
     required this.location,
     required this.geohash,
     required this.status,
-    this.imagePath,
+    this.imagePublicId,
     this.imageUrl,
     this.notes,
     this.activeReservationId,
@@ -120,7 +120,9 @@ class Donation {
   final String description;
   final num quantity;
   final DonationUnit unit;
-  final String? imagePath;
+
+  /// The photo's id at the photo host (Cloudinary) and the link it is shown from.
+  final String? imagePublicId;
   final String? imageUrl;
   final DateTime expiryTime;
   final DateTime pickupStart;
@@ -159,7 +161,7 @@ class Donation {
       description: d['description'] as String? ?? '',
       quantity: d['quantity'] as num,
       unit: unit,
-      imagePath: d['imagePath'] as String?,
+      imagePublicId: d['imagePublicId'] as String?,
       imageUrl: d['imageUrl'] as String?,
       expiryTime: expiry.toDate(),
       pickupStart: start.toDate(),
@@ -183,14 +185,12 @@ class Donation {
       status == DonationStatus.available && !expiryTime.isAfter(now) ? DonationStatus.expired : status;
 
   /// Website rule: a donation can be edited only while it is available.
-  bool canEditAt(DateTime now) =>
-      statusAt(now) == DonationStatus.available && activeReservationId == null;
+  bool canEditAt(DateTime now) => statusAt(now) == DonationStatus.available && activeReservationId == null;
 
   /// Website rule: it can be deleted unless it is reserved (or has an active reservation).
   bool canDeleteAt(DateTime now) =>
       activeReservationId == null &&
-      const {DonationStatus.available, DonationStatus.expired, DonationStatus.completed}
-          .contains(statusAt(now));
+      const {DonationStatus.available, DonationStatus.expired, DonationStatus.completed}.contains(statusAt(now));
 }
 
 /// What the donor typed in the form: everything except the ids, status and times

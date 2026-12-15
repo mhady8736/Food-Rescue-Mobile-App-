@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "162086625299-5ci85ushnor26imnur3rrch36757n0lb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodrescue.food_rescue",
+            "certificate_hash": "45d1e5d15935a02a8079c486c43689758b716aa3"
+          }
+        },
+        {
           "client_id": "162086625299-907j7as14bt32f42062hisr75pjva8um.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

@@ -1307,6 +1307,18 @@ abstract class AppLocalizations {
   /// **'The photo is too large. The maximum is {mb} MB.'**
   String photoTooBig(int mb);
 
+  /// No description provided for @photoWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPG, PNG and WEBP photos can be used.'**
+  String get photoWrongType;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be uploaded. Please try again.'**
+  String get photoUploadFailed;
+
   /// No description provided for @photoUnreadable.
   ///
   /// In en, this message translates to:

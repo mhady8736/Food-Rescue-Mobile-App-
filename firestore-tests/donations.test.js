@@ -63,8 +63,10 @@ async function seedUsers() {
 // ---------- documents ----------
 const HOUR = 3600 * 1000;
 const at = (hours) => Timestamp.fromMillis(Date.now() + hours * HOUR);
-const PHOTO = 'donations/alice/d1/photo_1734170000000.jpg';
-const URL_ = 'http://127.0.0.1:9199/v0/b/demo/o/x?alt=media&token=abc';
+const CLOUD = 'https://res.cloudinary.com/hfjoihyp/image/upload/';
+/** The two photo fields, like the app saves them after an upload. */
+const photo = (id = 'inazus0gwi8cv0d5eqka', ext = 'jpg') =>
+  ({ imagePublicId: id, imageUrl: `${CLOUD}v1797351262/${id}.${ext}` });
 
 const newDonation = (over = {}) => ({
   donorId: 'alice',
@@ -112,8 +114,8 @@ describe('donations: create', () => {
     await assertSucceeds(create(alice(), newDonation()));
   });
 
-  test('…and with a photo in their own folder', async () => {
-    await assertSucceeds(create(alice(), newDonation({ imagePath: PHOTO, imageUrl: URL_ })));
+  test('…and with a photo from our Cloudinary account', async () => {
+    await assertSucceeds(create(alice(), newDonation(photo())));
   });
 
   test('…and with notes', async () => {
@@ -212,16 +214,47 @@ describe('donations: create', () => {
   });
 
   describe('photo fields', () => {
-    test('path and URL come together', async () => {
-      await assertFails(create(alice(), newDonation({ imagePath: PHOTO })));
-      await assertFails(create(alice(), newDonation({ imageUrl: URL_ })));
+    const bad = (imageUrl, imagePublicId = photo().imagePublicId) =>
+      assertFails(create(alice(), newDonation({ imagePublicId, imageUrl })));
+
+    test('the public id and the URL come together', async () => {
+      await assertFails(create(alice(), newDonation({ imagePublicId: photo().imagePublicId })));
+      await assertFails(create(alice(), newDonation({ imageUrl: photo().imageUrl })));
     });
 
-    test('the path must be in the donor\'s own folder, for this donation', async () => {
-      await assertFails(create(alice(), newDonation({ imagePath: 'donations/dora/d1/photo_1.jpg', imageUrl: URL_ })));
-      await assertFails(create(alice(), newDonation({ imagePath: 'donations/alice/d2/photo_1.jpg', imageUrl: URL_ })));
-      await assertFails(create(alice(), newDonation({ imagePath: 'donations/alice/d1/evil.exe', imageUrl: URL_ })));
-      await assertFails(create(alice(), newDonation({ imagePath: 'avatars/alice/photo_1.jpg', imageUrl: URL_ })));
+    test('JPG, PNG and WEBP links are accepted, also with the id in a folder', async () => {
+      await assertSucceeds(create(alice(), newDonation(photo('abc', 'png')), 'p1'));
+      await assertSucceeds(create(alice(), newDonation(photo('abc', 'webp')), 'p2'));
+      await assertSucceeds(create(alice(), newDonation(photo('food-rescue/donations/a_b-1')), 'p3'));
+    });
+
+    test('the URL must be https, at Cloudinary, in our own account', async () => {
+      const id = photo().imagePublicId;
+      await bad(`https://evil.example/v1/${id}.jpg`);
+      await bad(`http://res.cloudinary.com/hfjoihyp/image/upload/v1/${id}.jpg`);
+      await bad(`https://res.cloudinary.com/someone/image/upload/v1/${id}.jpg`);
+      await bad(`https://res.cloudinary.com.evil.example/hfjoihyp/image/upload/v1/${id}.jpg`);
+      await bad(`https://resXcloudinary.com/hfjoihyp/image/upload/v1/${id}.jpg`);
+      await bad(`https://res.cloudinary.com/hfjoihyp/raw/upload/v1/${id}.jpg`);
+      await bad(`https://evil.example/?u=${photo().imageUrl}`);
+    });
+
+    test('images only, and nothing after the file name', async () => {
+      await bad(`${CLOUD}v1/${photo().imagePublicId}.html`);
+      await bad(`${CLOUD}v1/${photo().imagePublicId}.svg`);
+      await bad(`${CLOUD}v1/${photo().imagePublicId}.jpg?x=1`);
+      await bad(`${CLOUD}v1/${photo().imagePublicId}.jpg\nhttps://evil.example`);
+    });
+
+    test('the URL must be the link of that public id', async () => {
+      await bad(photo('another').imageUrl);
+      await bad(photo().imageUrl, '.*');
+      await bad(photo().imageUrl, '');
+      await bad(photo().imageUrl, 7);
+    });
+
+    test('the old Firebase Storage field is refused', async () => {
+      await assertFails(create(alice(), newDonation({ ...photo(), imagePath: 'donations/alice/d1/photo_1.jpg' })));
     });
   });
 });
@@ -249,9 +282,9 @@ describe('donations: edit', () => {
 
   test('the owner can add, replace and remove the photo', async () => {
     await seed();
-    await assertSucceeds(edit(alice(), { imagePath: PHOTO, imageUrl: URL_ }));
-    await assertSucceeds(edit(alice(), { imagePath: 'donations/alice/d1/photo_2.jpg', imageUrl: URL_ }));
-    await assertSucceeds(edit(alice(), { imagePath: deleteField(), imageUrl: deleteField() }));
+    await assertSucceeds(edit(alice(), photo()));
+    await assertSucceeds(edit(alice(), photo('second')));
+    await assertSucceeds(edit(alice(), { imagePublicId: deleteField(), imageUrl: deleteField() }));
   });
 
   test('a receiver cannot edit someone else\'s donation', async () => {
@@ -282,7 +315,7 @@ describe('donations: edit', () => {
     await assertFails(edit(alice(), { pickupEnd: at(8) }));
     await assertFails(edit(alice(), { foodType: 'pizza' }));
     await assertFails(edit(alice(), { description: deleteField() }));
-    await assertFails(edit(alice(), { imagePath: 'donations/dora/d1/photo_1.jpg', imageUrl: URL_ }));
+    await assertFails(edit(alice(), { ...photo(), imageUrl: 'https://evil.example/x.jpg' }));
   });
 
   test('updatedAt must be the server time', async () => {
