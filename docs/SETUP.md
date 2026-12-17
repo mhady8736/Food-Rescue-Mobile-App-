@@ -54,7 +54,7 @@ You don't need `firebase login` to run the emulators.
 
 ```powershell
 cd D:\dev
-git clone <REPO-URL> food-rescue-app
+git clone https://github.com/mhady8736/Food-Rescue-Mobile-App-.git food-rescue-app
 cd food-rescue-app
 git config core.hooksPath scripts/git-hooks
 flutter pub get
